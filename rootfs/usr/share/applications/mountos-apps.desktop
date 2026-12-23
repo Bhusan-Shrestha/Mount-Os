@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=MountOS Apps
-Comment=Download extra software and drivers
-Exec=/usr/local/bin/mountos-apps
-Icon=mountos-logo
-Terminal=false
-Categories=System;PackageManager;

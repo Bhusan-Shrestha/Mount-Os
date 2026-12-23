@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the MountOS installer ISO from the official Ubuntu 26.04 desktop ISO.
 #
-# Needs:  sudo apt install xorriso curl gpgv ubuntu-keyring git cpio
+# Needs:  sudo apt install xorriso curl gpgv ubuntu-keyring git cpio unzip
 # Usage:  ./build.sh      asks for an ISO you already have, else downloads it
 #         ISO=/path/to/ubuntu.iso ./build.sh      skips the question
 # No root needed. Allow about 15 GB of free disk.
@@ -15,6 +15,8 @@ ICONS_REPO=https://github.com/vinceliuice/WhiteSur-icon-theme
 ICONS_COMMIT=73d8040da51a9ed74e47c7366e7e9ff437601a5c   # tag 2026-09-10
 CLIP_REPO=https://github.com/Tudmotu/gnome-shell-extension-clipboard-indicator
 CLIP_COMMIT=f4e191e667d45264efe80f57d309ff46095eee9f   # tag v73
+DOCK_URL=https://extensions.gnome.org/extension-data/dash-to-dockmicxgx.gmail.com.v111.shell-extension.zip
+DOCK_SHA=570c4f6ffffee71c13c6f97bc3beddf0f0edc3d0cef01dbc79473ffa3b2c92fb
 HERE=$(cd "$(dirname "$0")" && pwd)
 VERSION=${RELEASE%%.*}                         # the number people see: 26
 OUT_DIR=${OUT_DIR:-$HERE/out}
@@ -24,7 +26,7 @@ OUT=$OUT_DIR/mountos-$VERSION.iso
 KEEP_NVIDIA=${KEEP_NVIDIA:-0}
 
 die() { echo "error: $*" >&2; exit 1; }
-for tool in xorriso curl gpgv git cpio gzip sha256sum md5sum tar; do
+for tool in xorriso curl gpgv git cpio unzip gzip sha256sum md5sum tar; do
   command -v "$tool" >/dev/null || die "missing tool: $tool"
 done
 
@@ -79,6 +81,21 @@ git -C "$work/clip" checkout -q FETCH_HEAD
 clip=$work/rootfs/usr/share/gnome-shell/extensions/clipboard-indicator@tudmotu.com
 mkdir -p "$clip"
 cp -r "$work/clip"/{*.js,metadata.json,stylesheet.css,schemas,locale,LICENSE.rst} "$clip/"
+
+echo "==> fetch Dash to Dock at a pinned version"
+curl -fsSL "$DOCK_URL" -o "$work/dock.zip"
+echo "$DOCK_SHA  $work/dock.zip" | sha256sum -c --quiet || die "checksum mismatch: Dash to Dock"
+dock=$work/rootfs/usr/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com
+unzip -q "$work/dock.zip" -d "$dock"
+chmod -R u+rwX,go+rX "$dock"   # one file in the zip is private to its owner
+
+# The logo where Settings expects Ubuntu's: white for dark mode, dark for light.
+svg() {
+  printf '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="240" height="102"><image width="240" height="102" xlink:href="data:image/png;base64,%s"/></svg>\n' \
+    "$(base64 -w0 "$HERE/live/installer/images/$1")"
+}
+svg logo-dark.png > "$work/rootfs/usr/share/mountos/ubuntu-logo-text-dark.svg"
+svg logo.png > "$work/rootfs/usr/share/mountos/ubuntu-logo-text.svg"
 
 mkdir "$work/extra"
 tar -C "$work/rootfs" --owner=0 --group=0 --mode='u+rwX,go+rX,go-w' \
@@ -164,8 +181,15 @@ cp "$HERE/rootfs/usr/share/plymouth/themes/mountos-text/mountos-text.plymouth" \
 mkdir -p "$work/splash/mountos" "$work/splash/scripts/casper-bottom"
 install -m 0755 "$HERE/live/34disable_kde_services" "$work/splash/scripts/casper-bottom/"
 cp "$HERE/rootfs/usr/share/mountos/wallpaper.png" "$work/splash/mountos/"
-printf '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="240" height="128"><image width="240" height="128" xlink:href="data:image/png;base64,%s"/></svg>\n' \
-  "$(base64 -w0 "$HERE/rootfs/usr/share/mountos/boot-logo.png")" > "$work/splash/mountos/logo.svg"
+cp "$work/rootfs/usr/share/mountos/"ubuntu-logo-text*.svg "$work/splash/mountos/"
+cp -r "$dock" "$work/splash/mountos/"
+# the live session's terminal colours and dock apps
+mkdir -p "$work/splash/mountos/dconf"
+{
+  awk '/^\[/ {on = /^\[org\/gnome\/Ptyxis/} on' "$HERE/rootfs/etc/dconf/db/local.d/00-mountos"
+  echo "[org/gnome/shell]"
+  echo "favorite-apps=['ubuntu-desktop-bootstrap_ubuntu-desktop-bootstrap.desktop', 'firefox_firefox.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Ptyxis.desktop']"
+} > "$work/splash/mountos/dconf/00-mountos"
 echo "$NAME $VERSION" > "$work/splash/mountos/name"
 cp -r "$HERE/live/installer" "$HERE/live/installer-name" "$HERE/live/mountos-installer-name.service" "$work/splash/mountos/"
 cp "$HERE/rootfs/usr/share/icons/hicolor/256x256/apps/mountos-logo.png" "$work/splash/mountos/icon.png"

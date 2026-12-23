@@ -27,8 +27,11 @@ fi
 for f in /usr/share/wayland-sessions/ubuntu*.desktop /usr/share/xsessions/ubuntu*.desktop; do
   [ -f "$f" ] && sed -i '/^Name\(\[[^]]*\]\)\?=/s/Ubuntu/MountOS/' "$f"
 done
+# the notice shown at the first terminal login
+[ -f /etc/legal ] && sed -i 's/with the Ubuntu system/with the MountOS system/; s/^Ubuntu comes/MountOS comes/' /etc/legal
 # Ubuntu help links, news and upgrade adverts in the terminal login message
 for f in /etc/update-motd.d/10-help-text /etc/update-motd.d/50-motd-news \
+         /etc/update-motd.d/90-updates-available /etc/update-motd.d/95-hwe-eol \
          /etc/update-motd.d/91-contract-ua-esm-status /etc/update-motd.d/91-release-upgrade; do
   [ -f "$f" ] && chmod -x "$f"
 done

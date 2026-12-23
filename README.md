@@ -35,7 +35,6 @@ the installer and run `sudo ubuntu-drivers install` afterwards, or build with
 - Mountain photos: `rootfs/usr/share/mountos/photos/`, with authors and licences in `CREDITS.txt`
 - Terminal: the `Ptyxis` sections in `rootfs/etc/dconf/db/local.d/00-mountos` (XTerm palette)
 - Live installer session branding: `live/34disable_kde_services`
-- Clipboard history: Clipboard Indicator, pinned in `build.sh`
 
 ## Low memory
 
@@ -43,15 +42,14 @@ On machines with about 3 GB of RAM or less, installation turns on a lighter
 desktop (no animations or desktop icons, larger compressed swap). To undo it,
 delete `/etc/dconf/db/local.d/10-lite` and run `sudo dconf update`.
 
-## MountOS Apps
+## More apps and drivers
 
-After first boot, a window lists popular apps and drivers to download. The list
-is `rootfs/usr/share/mountos/apps.list`. "Search for more" opens GNOME Software.
-Command-line tools are easier to install from the terminal with `apt` or `snap`.
+Use GNOME Software, or `apt` and `snap` in the terminal. For an NVIDIA card run
+`sudo ubuntu-drivers install`; for an HP printer, `sudo apt install hplip`.
 
 ## Extensions
 
-Only the Ubuntu dock and Clipboard Indicator are kept. The other Ubuntu
+Dash to Dock and Clipboard Indicator, both pinned in `build.sh`. Ubuntu's own
 extensions are removed (`rootfs/etc/dpkg/dpkg.cfg.d/99-mountos-extensions`).
 
 ## Updates

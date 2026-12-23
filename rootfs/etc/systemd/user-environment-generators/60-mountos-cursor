@@ -1,0 +1,6 @@
+#!/bin/sh
+# In VirtualBox, kernel 7.0.0-56's graphics driver refuses every mouse pointer,
+# and the screen freezes. Let the desktop draw the pointer itself there.
+if [ "$(systemd-detect-virt --vm)" = oracle ]; then
+  echo MUTTER_DEBUG_DISABLE_HW_CURSORS=1
+fi

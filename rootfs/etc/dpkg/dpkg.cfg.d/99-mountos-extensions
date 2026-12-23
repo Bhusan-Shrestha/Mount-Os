@@ -1,8 +1,14 @@
-# Ubuntu extensions MountOS leaves out. Only the dock is kept.
+# Ubuntu extensions MountOS leaves out. Dash to Dock takes the dock's place.
 # To get them back: delete this file, then reinstall gnome-shell-ubuntu-extensions.
 path-exclude=/usr/share/gnome-shell/extensions/ding@rastersoft.com/*
 path-exclude=/usr/share/gnome-shell/extensions/snapd-prompting@canonical.com/*
 path-exclude=/usr/share/gnome-shell/extensions/snapd-search-provider@canonical.com/*
 path-exclude=/usr/share/gnome-shell/extensions/tiling-assistant@ubuntu.com/*
 path-exclude=/usr/share/gnome-shell/extensions/ubuntu-appindicators@ubuntu.com/*
+path-exclude=/usr/share/gnome-shell/extensions/ubuntu-dock@ubuntu.com/*
 path-exclude=/usr/share/gnome-shell/extensions/web-search-provider@ubuntu.com/*
+# The "Ubuntu Desktop" page in Settings, and Ubuntu's wallpapers. Other packages
+# need the packages these come from, so leave out just the files.
+path-exclude=/usr/share/applications/gnome-ubuntu-panel.desktop
+path-exclude=/usr/share/backgrounds/*
+path-exclude=/usr/share/gnome-background-properties/*-wallpapers.xml

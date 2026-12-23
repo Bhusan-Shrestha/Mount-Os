@@ -21,6 +21,22 @@ update-alternatives --install /usr/share/plymouth/themes/default.plymouth defaul
 update-alternatives --install /usr/share/plymouth/themes/text.plymouth text.plymouth \
   /usr/share/plymouth/themes/mountos-text/mountos-text.plymouth 200
 
+# The logo on the About page of Settings, for dark and light mode.
+for f in ubuntu-logo-text-dark.svg ubuntu-logo-text.svg; do
+  dpkg-divert --local --rename --add "/usr/share/pixmaps/$f"
+  cp "/usr/share/mountos/$f" "/usr/share/pixmaps/$f"
+done
+# Ubuntu's dock and other extensions, its page in Settings and its wallpapers.
+# /etc/dpkg/dpkg.cfg.d/99-mountos-extensions keeps updates from restoring them.
+for ext in ding@rastersoft.com snapd-prompting@canonical.com \
+           snapd-search-provider@canonical.com tiling-assistant@ubuntu.com \
+           ubuntu-appindicators@ubuntu.com ubuntu-dock@ubuntu.com \
+           web-search-provider@ubuntu.com; do
+  rm -rf "/usr/share/gnome-shell/extensions/$ext"
+done
+rm -rf /usr/share/backgrounds/* /usr/share/gnome-background-properties/*-wallpapers.xml \
+  /usr/share/applications/gnome-ubuntu-panel.desktop
+
 greeter=/etc/gdm3/greeter.dconf-defaults
 if [[ -f $greeter ]]; then
   cat >> "$greeter" <<'CONF'
@@ -30,6 +46,7 @@ logo='/usr/share/mountos/boot-logo.png'
 
 [org/gnome/desktop/interface]
 cursor-theme='Bibata-Modern-Ice'
+font-name='Adwaita Sans 11'
 accent-color='blue'
 CONF
 fi
@@ -49,7 +66,12 @@ CONF
   printf 'vm.swappiness=180\nvm.page-cluster=0\n' > /etc/sysctl.d/99-mountos-lite.conf
 fi
 
-glib-compile-schemas /usr/share/gnome-shell/extensions/clipboard-indicator@tudmotu.com/schemas
+for ext in clipboard-indicator@tudmotu.com dash-to-dock@micxgx.gmail.com; do
+  glib-compile-schemas "/usr/share/gnome-shell/extensions/$ext/schemas"
+done
 dconf update
 systemctl enable distro-first-boot.service
+# Ubuntu's welcome screens at first login, and after an upgrade.
+systemctl --global mask gnome-initial-setup-first-login.service \
+  gnome-initial-setup-upgrade-login.service
 update-initramfs -u

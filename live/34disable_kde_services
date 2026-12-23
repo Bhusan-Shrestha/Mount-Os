@@ -7,25 +7,42 @@
 . /scripts/casper-functions
 log_begin_msg "Applying MountOS branding..."
 
-cp /mountos/logo.svg /root/usr/share/pixmaps/ubuntu-logo-text-dark.svg
-cp /mountos/logo.svg /root/usr/share/pixmaps/ubuntu-logo-text.svg
+cp /mountos/ubuntu-logo-text*.svg /root/usr/share/pixmaps/
 for f in warty-final-ubuntu.png ubuntu-wallpaper-d.png; do
   rm -f "/root/usr/share/backgrounds/$f"
   cp /mountos/wallpaper.png "/root/usr/share/backgrounds/$f"
 done
+rm -f /root/usr/share/gnome-background-properties/*-wallpapers.xml \
+  /root/usr/share/applications/gnome-ubuntu-panel.desktop
 # blue accent on the live desktop and on its login screen
 sed -i "s/^accent-color = 'orange'/accent-color = 'blue'/" \
   /root/usr/share/glib-2.0/schemas/10_ubuntu-settings.gschema.override
-# a small dock at the bottom that only takes the room it needs
-cat > /root/usr/share/glib-2.0/schemas/90_mountos-live.gschema.override <<'CONF'
-[org.gnome.shell.extensions.dash-to-dock:ubuntu]
+# Dash to Dock instead of Ubuntu's dock: small, at the bottom
+ext=/usr/share/gnome-shell/extensions
+rm -rf "/root$ext/ubuntu-dock@ubuntu.com"
+cp -r /mountos/dash-to-dock@micxgx.gmail.com "/root$ext/"
+sed -i 's/ubuntu-dock@ubuntu.com/dash-to-dock@micxgx.gmail.com/' /root/usr/share/gnome-shell/modes/ubuntu.json
+cat > "/root$ext/dash-to-dock@micxgx.gmail.com/schemas/90_mountos.gschema.override" <<'CONF'
+[org.gnome.shell.extensions.dash-to-dock]
 dock-position='BOTTOM'
 dock-fixed=false
 extend-height=false
 dash-max-icon-size=32
+disable-overview-on-startup=true
+intellihide-mode='ALL_WINDOWS'
+custom-theme-shrink=true
+running-indicator-style='DOTS'
 CONF
+chroot /root glib-compile-schemas "$ext/dash-to-dock@micxgx.gmail.com/schemas" || true
 chroot /root glib-compile-schemas /usr/share/glib-2.0/schemas/ || true
 printf "\n[org/gnome/desktop/interface]\naccent-color='blue'\n" >> /root/etc/gdm3/greeter.dconf-defaults
+# terminal colours and the apps in the dock
+mkdir -p /root/etc/dconf/profile /root/etc/dconf/db/local.d
+cp /mountos/dconf/00-mountos /root/etc/dconf/db/local.d/
+printf 'user-db:user\nsystem-db:local\n' > /root/etc/dconf/profile/user
+chroot /root dconf update || true
+# the text login screens
+printf '%s \\n \\l\n\n' "$(cat /mountos/name)" > /root/etc/issue
 # logo, colours and slide of the installer
 mkdir -p /root/usr/share/desktop-provision
 cp -r /mountos/installer/. /root/usr/share/desktop-provision/

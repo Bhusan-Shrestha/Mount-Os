@@ -7,16 +7,19 @@ apt=(apt-get -o DPkg::Lock::Timeout=600)
 
 add=(gnome-software gnome-software-plugin-snap gnome-software-plugin-fwupd
      gnome-tweaks gnome-shell-extension-manager bibata-cursor-theme
-     systemd-zram-generator brave-browser
+     systemd-zram-generator brave-browser fonts-adwaita
      git python3 python3-venv python3-pip)
 
-remove=(update-manager update-notifier
+remove=(update-manager update-notifier update-notifier-common
         apport apport-core-dump-handler apport-symptoms whoopsie ubuntu-report
         kdump-tools kexec-tools makedumpfile crash
         sysprof bpftrace bpfcc-tools bpftool gdb
         sssd sssd-common rygel gnome-remote-desktop hplip orca
         seahorse baobab gnome-logs gnome-characters gnome-font-viewer gnome-clocks
         firefox
+        # Ubuntu's welcome screens, help pages and adverts for Ubuntu Pro
+        gnome-initial-setup yelp yelp-xsl ubuntu-docs gnome-user-docs
+        ubuntu-advantage-desktop-daemon ubuntu-pro-client-l10n
         # data collection, and the check that pings an Ubuntu server
         ubuntu-insights network-manager-config-connectivity-ubuntu)
 
@@ -68,14 +71,6 @@ if ((${#purge[@]})); then
 fi
 "${apt[@]}" clean
 
-# Delete the Ubuntu extensions MountOS leaves out. The dpkg rule in
-# /etc/dpkg/dpkg.cfg.d stops package updates from putting them back.
-for ext in ding@rastersoft.com snapd-prompting@canonical.com \
-           snapd-search-provider@canonical.com tiling-assistant@ubuntu.com \
-           ubuntu-appindicators@ubuntu.com web-search-provider@ubuntu.com; do
-  rm -rf "/usr/share/gnome-shell/extensions/$ext"
-done
-
 # Background services a normal laptop or desktop does not need. To get one
 # back: sudo systemctl enable --now NAME
 for unit in ModemManager.service cups-browsed.service openvpn.service sysstat.service \
@@ -91,11 +86,16 @@ mkdir -p /etc/cloud
 touch /etc/cloud/cloud-init.disabled
 update-grub || true
 
-# Snaps: GNOME Software replaces App Center and handles firmware updates.
+# Snaps: GNOME Software replaces App Center and handles firmware updates. The
+# rest only serve those apps, and each one slows down startup. snapd downloads
+# them again when an app needs them.
 snap wait system seed.loaded
-for s in firefox snap-store firmware-updater desktop-security-center prompting-client; do
+for s in firefox snap-store firmware-updater desktop-security-center prompting-client \
+         hwctl snapd-desktop-integration gnome-46-2404 gtk-common-themes mesa-2404 core24 bare; do
   if snap list "$s" >/dev/null 2>&1; then snap remove --purge "$s"; fi
 done
 
 mkdir -p /var/lib/distro
 touch /var/lib/distro/first-boot.done
+# Do not make later startups wait for the network.
+systemctl disable distro-first-boot.service

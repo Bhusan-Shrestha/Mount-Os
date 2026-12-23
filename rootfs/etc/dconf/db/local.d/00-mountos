@@ -5,8 +5,8 @@ accent-color='blue'
 gtk-theme='Yaru-blue-dark'
 icon-theme='WhiteSur-dark'
 cursor-theme='Bibata-Modern-Ice'
-font-name='Ubuntu Sans 11'
-monospace-font-name='Ubuntu Sans Mono 11'
+font-name='Adwaita Sans 11'
+monospace-font-name='Adwaita Mono 11'
 font-antialiasing='rgba'
 font-hinting='slight'
 clock-format='12h'
@@ -63,9 +63,9 @@ font-name='Monospace 10'
 palette='xterm'
 
 [org/gnome/shell]
-enabled-extensions=['clipboard-indicator@tudmotu.com', 'ubuntu-dock@ubuntu.com']
-disabled-extensions=['ding@rastersoft.com', 'snapd-prompting@canonical.com', 'snapd-search-provider@canonical.com', 'tiling-assistant@ubuntu.com', 'ubuntu-appindicators@ubuntu.com', 'web-search-provider@ubuntu.com']
-favorite-apps=['org.gnome.Nautilus.desktop', 'brave-browser.desktop', 'org.gnome.Ptyxis.desktop', 'org.gnome.Software.desktop', 'mountos-apps.desktop']
+enabled-extensions=['clipboard-indicator@tudmotu.com', 'dash-to-dock@micxgx.gmail.com']
+disabled-extensions=['ubuntu-dock@ubuntu.com', 'ding@rastersoft.com', 'snapd-prompting@canonical.com', 'snapd-search-provider@canonical.com', 'tiling-assistant@ubuntu.com', 'ubuntu-appindicators@ubuntu.com', 'web-search-provider@ubuntu.com']
+favorite-apps=['org.gnome.Nautilus.desktop', 'brave-browser.desktop', 'org.gnome.Ptyxis.desktop', 'org.gnome.Software.desktop']
 
 [org/gnome/shell/extensions/dash-to-dock]
 dock-position='BOTTOM'
@@ -73,6 +73,13 @@ dock-fixed=false
 extend-height=false
 dash-max-icon-size=48
 multi-monitor=true
+disable-overview-on-startup=true
+intellihide-mode='ALL_WINDOWS'
+custom-theme-shrink=true
+running-indicator-style='DOTS'
+click-action='focus-or-appspread'
+scroll-action='switch-workspace'
+show-mounts=false
 
 # Less work in the background.
 [org/gnome/software]
