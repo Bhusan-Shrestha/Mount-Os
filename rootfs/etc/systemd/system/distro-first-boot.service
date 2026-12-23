@@ -1,0 +1,14 @@
+[Unit]
+Description=MountOS package setup (first boot)
+Wants=network-online.target
+After=network-online.target snapd.seeded.service
+ConditionPathExists=!/var/lib/distro/first-boot.done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/distro-first-boot
+Restart=on-failure
+RestartSec=2min
+
+[Install]
+WantedBy=multi-user.target

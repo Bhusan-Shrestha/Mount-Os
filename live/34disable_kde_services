@@ -1,0 +1,24 @@
+#!/bin/sh
+# Shows MountOS on the live session's login screen and desktop.
+# It takes the place of casper's KDE-only step of the same name, which does
+# nothing on GNOME, so casper's list of steps needs no change. Only the live
+# session is touched; the installer copies the system from its own image.
+[ "$1" = prereqs ] && { echo ""; exit 0; }
+. /scripts/casper-functions
+log_begin_msg "Applying MountOS branding..."
+
+cp /mountos/logo.svg /root/usr/share/pixmaps/ubuntu-logo-text-dark.svg
+cp /mountos/logo.svg /root/usr/share/pixmaps/ubuntu-logo-text.svg
+for f in warty-final-ubuntu.png ubuntu-wallpaper-d.png; do
+  rm -f "/root/usr/share/backgrounds/$f"
+  cp /mountos/wallpaper.png "/root/usr/share/backgrounds/$f"
+done
+# blue accent on the live desktop and on its login screen
+sed -i "s/^accent-color = 'orange'/accent-color = 'blue'/" \
+  /root/usr/share/glib-2.0/schemas/10_ubuntu-settings.gschema.override
+chroot /root glib-compile-schemas /usr/share/glib-2.0/schemas/ || true
+printf "\n[org/gnome/desktop/interface]\naccent-color='blue'\n" >> /root/etc/gdm3/greeter.dconf-defaults
+sed -i "s/^PRETTY_NAME=.*/PRETTY_NAME=\"$(cat /mountos/name)\"/" /root/usr/lib/os-release
+
+log_end_msg
+exit 0

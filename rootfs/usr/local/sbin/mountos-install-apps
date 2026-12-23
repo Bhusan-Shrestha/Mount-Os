@@ -1,0 +1,34 @@
+#!/bin/bash
+# Root half of MountOS Apps, started through pkexec. It only installs entries
+# listed in apps.list; anything else passed to it is ignored.
+# Prints "# text" progress lines for zenity; command output goes to the log.
+set -uo pipefail
+export DEBIAN_FRONTEND=noninteractive
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin
+list=/usr/share/mountos/apps.list
+log=/var/log/mountos-apps.log
+apt=(apt-get -o DPkg::Lock::Timeout=600)
+
+echo "# Refreshing the package lists"
+"${apt[@]}" update >>"$log" 2>&1 || true
+
+failed=()
+for id in "$@"; do
+  line=$(awk -F'|' -v id="$id" '$1 == id' "$list")
+  [[ -n $line ]] || continue
+  IFS='|' read -r _ _ name method packages <<<"$line"
+  echo "# Installing $name"
+  read -r -a pkgs <<<"$packages"
+  case $method in
+    apt)     "${apt[@]}" install -y "${pkgs[@]}" >>"$log" 2>&1 ;;
+    snap)    snap install "${pkgs[@]}" >>"$log" 2>&1 ;;
+    classic) snap install --classic "${pkgs[@]}" >>"$log" 2>&1 ;;
+    driver)  ubuntu-drivers install >>"$log" 2>&1 ;;
+    *)       false ;;
+  esac || failed+=("$name")
+done
+
+if ((${#failed[@]})); then
+  printf 'FAILED %s\n' "${failed[@]}"
+  exit 1
+fi

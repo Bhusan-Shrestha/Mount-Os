@@ -1,0 +1,39 @@
+Mountain photos in this folder, taken from Ubuntu's wallpaper packages.
+Each was cropped to 16:9 and saved again as JPEG. The edited versions keep the
+original licence. Keep this file with the photos: most licences require credit.
+
+fuji.jpg: Mount Fuji
+  by João Amaral, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+  from ubuntu-wallpapers-noble: Fuji_san_by_amaral.png
+
+matterhorn.jpg: Matterhorn
+  by William Beckwith, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+  from budgie-wallpapers-focal: mountain-lake_by_william_beckwith.jpg
+
+mont-blanc.jpg: Mont Blanc
+  by puffettacicciottella, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+  from budgie-wallpapers-resolute: mont_blanc_from_arpy_lake_by_puffettacicciottella.jpg
+
+copper-mountain.jpg: Copper Mountain
+  by Eduardo Battaglia, CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/)
+  from ubuntu-wallpapers-lunar: Copper_Mountain_by_Eduardo_Battaglia.jpg
+
+yala.jpg: Yala Mountain
+  by Geza Radics, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
+  from ubuntu-wallpapers-yakkety: Yala_mountain_by_Geza_Radics.jpg
+
+snowy-range.jpg: Snowy Range
+  by JamesPickles, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
+  from ubuntu-wallpapers-saucy: Mountains_by_JamesPickles.jpg
+
+misty-peaks.jpg: Misty Peaks
+  by Rosan Harmens, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
+  from budgie-wallpapers-xenial: foggy_mountain_ridge_by_rosan_harmens.jpg
+
+red-ridge.jpg: Red Ridge
+  by John Towner, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
+  from ubuntucinnamon-wallpapers-hirsute: Brown_Mountains_by_John_Towner.jpg
+
+sunset-ridges.jpg: Sunset Ridges
+  by Simon Berger, Unsplash License (https://unsplash.com/license)
+  from ubuntu-wallpapers-groovy: Landscape_Photography_Of_Mountains_by_Simon_Berger.jpg

@@ -1,0 +1,82 @@
+# System-wide defaults. Every user can still change these in Settings or Tweaks.
+[org/gnome/desktop/interface]
+color-scheme='prefer-dark'
+accent-color='blue'
+gtk-theme='Yaru-blue-dark'
+icon-theme='WhiteSur-dark'
+cursor-theme='Bibata-Modern-Ice'
+font-name='Ubuntu Sans 11'
+monospace-font-name='Ubuntu Sans Mono 11'
+font-antialiasing='rgba'
+font-hinting='slight'
+clock-format='12h'
+clock-show-weekday=true
+show-battery-percentage=true
+enable-hot-corners=false
+
+[org/gnome/desktop/wm/preferences]
+button-layout='close,minimize,maximize:'
+
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/mountos/wallpaper.png'
+picture-uri-dark='file:///usr/share/mountos/wallpaper.png'
+picture-options='zoom'
+
+[org/gnome/desktop/screensaver]
+picture-uri='file:///usr/share/mountos/wallpaper.png'
+
+[org/gnome/desktop/peripherals/keyboard]
+numlock-state=true
+
+[org/gnome/desktop/peripherals/touchpad]
+two-finger-scrolling-enabled=true
+
+[org/gnome/desktop/privacy]
+report-technical-problems=false
+
+[org/gnome/system/location]
+enabled=false
+
+[org/gnome/settings-daemon/plugins/color]
+night-light-enabled=true
+night-light-schedule-automatic=false
+night-light-schedule-from=2.0
+night-light-schedule-to=1.0
+night-light-temperature=uint32 4057
+
+[org/gnome/settings-daemon/plugins/power]
+power-button-action='suspend'
+sleep-inactive-ac-timeout=3600
+sleep-inactive-ac-type='nothing'
+sleep-inactive-battery-type='nothing'
+
+[org/gnome/Ptyxis]
+# Plain black xterm colours.
+interface-style='dark'
+default-profile-uuid='6d6f756e746f73000000000000000001'
+profile-uuids=['6d6f756e746f73000000000000000001']
+cursor-shape='ibeam'
+use-system-font=false
+font-name='Monospace 10'
+
+[org/gnome/Ptyxis/Profiles/6d6f756e746f73000000000000000001]
+palette='xterm'
+
+[org/gnome/shell]
+enabled-extensions=['clipboard-indicator@tudmotu.com', 'ubuntu-dock@ubuntu.com']
+disabled-extensions=['ding@rastersoft.com', 'snapd-prompting@canonical.com', 'snapd-search-provider@canonical.com', 'tiling-assistant@ubuntu.com', 'ubuntu-appindicators@ubuntu.com', 'web-search-provider@ubuntu.com']
+favorite-apps=['org.gnome.Nautilus.desktop', 'brave-browser.desktop', 'org.gnome.Ptyxis.desktop', 'org.gnome.Software.desktop', 'mountos-apps.desktop']
+
+[org/gnome/shell/extensions/dash-to-dock]
+dock-position='BOTTOM'
+dock-fixed=false
+extend-height=false
+dash-max-icon-size=48
+multi-monitor=true
+
+# Less work in the background.
+[org/gnome/software]
+download-updates=false
+
+[org/freedesktop/tracker3/miner/files]
+index-recursive-directories=@as []

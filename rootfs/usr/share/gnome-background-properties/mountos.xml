@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
+<wallpapers>
+  <wallpaper deleted="false">
+    <name>MountOS</name>
+    <filename>/usr/share/mountos/wallpaper.png</filename>
+    <filename-dark>/usr/share/mountos/wallpaper.png</filename-dark>
+    <options>zoom</options>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Mount Fuji</name>
+    <filename>/usr/share/mountos/photos/fuji.jpg</filename>
+    <filename-dark>/usr/share/mountos/photos/fuji.jpg</filename-dark>
+    <options>zoom</options>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Matterhorn</name>
+    <filename>/usr/share/mountos/photos/matterhorn.jpg</filename>
+    <filename-dark>/usr/share/mountos/photos/matterhorn.jpg</filename-dark>
+    <options>zoom</options>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Mont Blanc</name>
+    <filename>/usr/share/mountos/photos/mont-blanc.jpg</filename>
+    <filename-dark>/usr/share/mountos/photos/mont-blanc.jpg</filename-dark>
+    <options>zoom</options>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Copper Mountain</name>
+    <filename>/usr/share/mountos/photos/copper-mountain.jpg</filename>
+    <filename-dark>/usr/share/mountos/photos/copper-mountain.jpg</filename-dark>
+    <options>zoom</options>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Yala Mountain</name>
+    <filename>/usr/share/mountos/photos/yala.jpg</filename>
+    <filename-dark>/usr/share/mountos/photos/yala.jpg</filename-dark>
+    <options>zoom</options>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Snowy Range</name>
+    <filename>/usr/share/mountos/photos/snowy-range.jpg</filename>
+    <filename-dark>/usr/share/mountos/photos/snowy-range.jpg</filename-dark>
+    <options>zoom</options>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Misty Peaks</name>
+    <filename>/usr/share/mountos/photos/misty-peaks.jpg</filename>
+    <filename-dark>/usr/share/mountos/photos/misty-peaks.jpg</filename-dark>
+    <options>zoom</options>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Red Ridge</name>
+    <filename>/usr/share/mountos/photos/red-ridge.jpg</filename>
+    <filename-dark>/usr/share/mountos/photos/red-ridge.jpg</filename-dark>
+    <options>zoom</options>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Sunset Ridges</name>
+    <filename>/usr/share/mountos/photos/sunset-ridges.jpg</filename>
+    <filename-dark>/usr/share/mountos/photos/sunset-ridges.jpg</filename-dark>
+    <options>zoom</options>
+  </wallpaper>
+</wallpapers>

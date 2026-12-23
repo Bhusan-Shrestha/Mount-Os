@@ -1,0 +1,4 @@
+DPkg::Post-Invoke { "if [ -x /usr/local/sbin/mountos-osrelease ]; then /usr/local/sbin/mountos-osrelease; fi"; };
+// MountOS edits a few of Ubuntu's config files. Keep edited files on upgrades,
+// so automatic updates do not stall on a question.
+DPkg::Options { "--force-confdef"; "--force-confold"; };

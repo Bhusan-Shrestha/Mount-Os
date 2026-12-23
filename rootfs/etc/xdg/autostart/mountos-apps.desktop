@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=MountOS Apps (first login)
+Exec=/usr/local/bin/mountos-apps --first-run
+Icon=mountos-logo
+Terminal=false
+NoDisplay=true
+OnlyShowIn=GNOME;

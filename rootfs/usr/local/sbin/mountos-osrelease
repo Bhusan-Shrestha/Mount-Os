@@ -1,0 +1,35 @@
+#!/bin/sh
+# Rebuild os-release from Ubuntu's current copy, so the version and codename
+# follow point releases and upgrades. Only the name and logo are ours.
+set -e
+src=/usr/lib/os-release.distrib
+[ -f "$src" ] || exit 0
+# shellcheck source=/dev/null
+. "$src"
+# People see just "26". VERSION_ID keeps the full number, because installers and
+# package sources look it up.
+version=${VERSION_ID%%.*}
+sed -e "s/^PRETTY_NAME=.*/PRETTY_NAME=\"MountOS $version\"/" \
+    -e "s/^VERSION=.*/VERSION=\"$version\"/" \
+    -e 's/^NAME=.*/NAME="MountOS"/' \
+    -e 's/^LOGO=.*/LOGO=mountos-logo/' \
+    "$src" > /usr/lib/os-release.new
+mv /usr/lib/os-release.new /usr/lib/os-release
+
+# Other places where the Ubuntu name is shown to people. Package updates can
+# restore these files, so the apt hook runs this script again afterwards.
+if [ -f /etc/lsb-release ]; then
+  sed -i "s/^DISTRIB_DESCRIPTION=.*/DISTRIB_DESCRIPTION=\"MountOS $version\"/" /etc/lsb-release
+fi
+[ -f /etc/issue ] && printf 'MountOS %s \\n \\l\n\n' "$version" > /etc/issue
+[ -f /etc/issue.net ] && echo "MountOS $version" > /etc/issue.net
+# name of the desktop session on the login screen
+for f in /usr/share/wayland-sessions/ubuntu*.desktop /usr/share/xsessions/ubuntu*.desktop; do
+  [ -f "$f" ] && sed -i '/^Name\(\[[^]]*\]\)\?=/s/Ubuntu/MountOS/' "$f"
+done
+# Ubuntu help links, news and upgrade adverts in the terminal login message
+for f in /etc/update-motd.d/10-help-text /etc/update-motd.d/50-motd-news \
+         /etc/update-motd.d/91-contract-ua-esm-status /etc/update-motd.d/91-release-upgrade; do
+  [ -f "$f" ] && chmod -x "$f"
+done
+exit 0

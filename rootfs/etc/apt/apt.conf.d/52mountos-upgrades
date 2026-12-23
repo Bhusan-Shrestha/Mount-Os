@@ -1,0 +1,6 @@
+// Install updates from every configured apt source automatically (Ubuntu
+// security and regular updates, Brave, and any repository you add later).
+// Delete this file to go back to Ubuntu's security-only default.
+Unattended-Upgrade::Origins-Pattern {
+        "origin=*";
+};

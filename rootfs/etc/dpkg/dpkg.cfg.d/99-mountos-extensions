@@ -1,0 +1,8 @@
+# Ubuntu extensions MountOS leaves out. Only the dock is kept.
+# To get them back: delete this file, then reinstall gnome-shell-ubuntu-extensions.
+path-exclude=/usr/share/gnome-shell/extensions/ding@rastersoft.com/*
+path-exclude=/usr/share/gnome-shell/extensions/snapd-prompting@canonical.com/*
+path-exclude=/usr/share/gnome-shell/extensions/snapd-search-provider@canonical.com/*
+path-exclude=/usr/share/gnome-shell/extensions/tiling-assistant@ubuntu.com/*
+path-exclude=/usr/share/gnome-shell/extensions/ubuntu-appindicators@ubuntu.com/*
+path-exclude=/usr/share/gnome-shell/extensions/web-search-provider@ubuntu.com/*

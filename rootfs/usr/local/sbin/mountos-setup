@@ -1,0 +1,50 @@
+#!/bin/bash
+# Runs inside the new system during installation. Needs no network.
+set -euo pipefail
+
+# Branding. dpkg-divert stops package updates from overwriting our files.
+dpkg-divert --local --rename --add /usr/lib/os-release
+/usr/local/sbin/mountos-osrelease
+# ID, VERSION_ID and the codename stay "ubuntu" so apt sources and PPAs work.
+
+mark=/usr/share/plymouth/themes/spinner/watermark.png
+dpkg-divert --local --rename --add "$mark"
+cp /usr/share/mountos/boot-logo.png "$mark"
+# Shown in the middle of the boot screen on BIOS machines: Ubuntu's logo there,
+# an empty image here, because the MountOS logo is already below it.
+middle=/usr/share/plymouth/themes/spinner/bgrt-fallback.png
+dpkg-divert --local --rename --add "$middle"
+cp /usr/share/mountos/boot-blank.png "$middle"
+
+greeter=/etc/gdm3/greeter.dconf-defaults
+if [[ -f $greeter ]]; then
+  cat >> "$greeter" <<'CONF'
+
+[org/gnome/login-screen]
+logo='/usr/share/mountos/boot-logo.png'
+
+[org/gnome/desktop/interface]
+cursor-theme='Bibata-Modern-Ice'
+accent-color='blue'
+CONF
+fi
+
+# Low-memory mode for machines with about 3 GB of RAM or less.
+mem_kb=${MEM_KB:-$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)}
+if ((mem_kb <= 3355443)); then
+  cat > /etc/dconf/db/local.d/10-lite <<'CONF'
+[org/gnome/desktop/interface]
+enable-animations=false
+
+[org/gnome/desktop/search-providers]
+disable-external=true
+CONF
+  mkdir -p /etc/systemd/zram-generator.conf.d
+  printf '[zram0]\nzram-size = ram\n' > /etc/systemd/zram-generator.conf.d/lite.conf
+  printf 'vm.swappiness=180\nvm.page-cluster=0\n' > /etc/sysctl.d/99-mountos-lite.conf
+fi
+
+glib-compile-schemas /usr/share/gnome-shell/extensions/clipboard-indicator@tudmotu.com/schemas
+dconf update
+systemctl enable distro-first-boot.service
+update-initramfs -u
