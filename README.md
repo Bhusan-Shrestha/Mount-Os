@@ -1,40 +1,45 @@
 # MountOS 26
 
 A small remix of Ubuntu 26.04 LTS Desktop: GNOME with a dark, mac-like layout,
-Brave as the browser, GNOME Software with snap support, and fewer background services.
+Brave as the browser, GNOME Software with Flathub, no snap, and fewer background services.
 
 ## Build
 
-    sudo apt install xorriso curl gpgv ubuntu-keyring git cpio
+    sudo apt install xorriso curl gpgv ubuntu-keyring git cpio unzip docker.io
     ./build.sh
 
 If you already have the Ubuntu ISO, type its path when asked. Press Enter to
-download it. The new ISO lands in `out/`. No root is needed to build it.
+download it. The new ISO lands in `out/`.
+No root is needed, only the right to use Docker. `KEEP=1 QUICK=1 ./build.sh` is
+faster and makes a bigger ISO, for trying a change.
 
-## ISO size
+## How it works
 
-The build drops the seven non-English language layers and the offline NVIDIA
-driver packages. On an NVIDIA machine, leave "third-party drivers" unticked in
-the installer and run `sudo ubuntu-drivers install` afterwards, or build with
-`KEEP_NVIDIA=1 ./build.sh`.
-
-## What it does
-
-| When | What happens |
+| Step | What happens |
 |---|---|
-| Build | Verifies the official ISO, adds `autoinstall.yaml` and `/extra` |
-| Install | Copies `rootfs/` onto the new system and applies branding |
-| First boot (needs internet) | Installs the new tools, removes the extras, then never runs again |
+| `image/system.sh` | Takes Ubuntu's system image, removes snap and the extra apps, updates the rest, adds ours |
+| `image/brand.sh` | Name, logo, wallpaper, login and lock screen |
+| `image/live.sh` | Adds the live session and the installer as a second layer, which is never installed |
+| `build.sh` | Runs these in containers and packs the results into the ISO |
+| Install | Copies the finished system. `mountos-setup` only picks the low-memory mode |
+
+Nothing is downloaded or removed on the new PC, so it is ready at the first start.
+Ubuntu's installer is a snap. That is why the live session has snap and the
+installed system does not.
+
+NVIDIA's driver is not on the ISO. Leave "third-party drivers" unticked if the PC
+is offline, and run `sudo ubuntu-drivers install` later.
 
 ## Change it
 
-- Apps to add or remove: the `add` and `remove` lists in `rootfs/usr/local/sbin/distro-first-boot`
+- Apps to add or remove: the `add` and `remove` lists in `image/system.sh`
 - Look and dock: `rootfs/etc/dconf/db/local.d/00-mountos`
 - Wallpapers listed in Settings: `rootfs/usr/share/gnome-background-properties/mountos.xml`
 - Logo and default background: `rootfs/usr/share/mountos/` (source art in `branding/`)
 - Mountain photos: `rootfs/usr/share/mountos/photos/`, with authors and licences in `CREDITS.txt`
 - Terminal: the `Ptyxis` sections in `rootfs/etc/dconf/db/local.d/00-mountos` (XTerm palette)
-- Live installer session branding: `live/34disable_kde_services`
+- Files left out to save space: `rootfs/etc/dpkg/dpkg.cfg.d/99-mountos-small`
+- Installer pictures, colours and languages: `live/`
 
 ## Low memory
 
@@ -44,24 +49,22 @@ delete `/etc/dconf/db/local.d/10-lite` and run `sudo dconf update`.
 
 ## More apps and drivers
 
-Use GNOME Software, or `apt` and `snap` in the terminal. For an NVIDIA card run
+Use GNOME Software (Flathub and Ubuntu's packages), or `apt` and `flatpak` in the
+terminal. `rootfs/etc/apt/preferences.d/no-snap` keeps snap from coming back. For an NVIDIA card run
 `sudo ubuntu-drivers install`; for an HP printer, `sudo apt install hplip`.
 
 ## Extensions
 
 Dash to Dock and Clipboard Indicator, both pinned in `build.sh`. Ubuntu's own
 extensions are removed (`rootfs/etc/dpkg/dpkg.cfg.d/99-mountos-extensions`).
+`lockscreen@mountos` is ours: it shows the wallpaper on the lock screen unblurred.
 
 ## Updates
 
 All apt sources, Brave included, update automatically in the background
-(`rootfs/etc/apt/apt.conf.d/52mountos-upgrades`). Snaps refresh themselves.
+(`rootfs/etc/apt/apt.conf.d/52mountos-upgrades`). Flatpak apps
+update from GNOME Software.
 Reboot now and then so kernel updates take effect.
-
-## If first boot did nothing
-
-    systemctl status distro-first-boot.service
-    journalctl -u distro-first-boot.service
 
 ## Before sharing the ISO
 

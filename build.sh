@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # Build the MountOS installer ISO from the official Ubuntu 26.04 desktop ISO.
 #
-# Needs:  sudo apt install xorriso curl gpgv ubuntu-keyring git cpio unzip squashfs-tools
+# Needs:  xorriso curl gpgv ubuntu-keyring git cpio unzip, and Docker
 # Usage:  ./build.sh      asks for an ISO you already have, else downloads it
 #         ISO=/path/to/ubuntu.iso ./build.sh      skips the question
-# No root needed. Allow about 15 GB of free disk.
+# No root needed: the system image is taken apart and changed in containers.
+# Allow about 25 GB of free disk. Set KEEP=1 to keep the unpacked Ubuntu image in
+# Docker, which makes the next build faster, and QUICK=1 for a bigger ISO in
+# less time, to try a change.
 set -euo pipefail
 
 NAME=MountOS
@@ -17,18 +20,13 @@ CLIP_REPO=https://github.com/Tudmotu/gnome-shell-extension-clipboard-indicator
 CLIP_COMMIT=f4e191e667d45264efe80f57d309ff46095eee9f   # tag v73
 DOCK_URL=https://extensions.gnome.org/extension-data/dash-to-dockmicxgx.gmail.com.v111.shell-extension.zip
 DOCK_SHA=570c4f6ffffee71c13c6f97bc3beddf0f0edc3d0cef01dbc79473ffa3b2c92fb
-CURSOR_URL=http://archive.ubuntu.com/ubuntu/pool/universe/b/bibata-cursor-theme/bibata-cursor-theme_2.0.6-1build1_all.deb
-CURSOR_SHA=4cdf279937437a3295a57769750426a41c3f6e5c05d282c9af48f6744bae2acc
 HERE=$(cd "$(dirname "$0")" && pwd)
 VERSION=${RELEASE%%.*}                         # the number people see: 26
 OUT_DIR=${OUT_DIR:-$HERE/out}
 ISO=${ISO:-}
 OUT=$OUT_DIR/mountos-$VERSION.iso
-# 1 = keep the offline NVIDIA driver packages (about 1 GB bigger ISO)
-KEEP_NVIDIA=${KEEP_NVIDIA:-0}
-
 die() { echo "error: $*" >&2; exit 1; }
-for tool in xorriso curl gpgv git cpio unzip mksquashfs dpkg-deb gzip sha256sum md5sum tar; do
+for tool in xorriso curl gpgv git cpio unzip docker gzip sha256sum md5sum tar; do
   command -v "$tool" >/dev/null || die "missing tool: $tool"
 done
 
@@ -50,7 +48,16 @@ elif [[ ! -f $OUT_DIR/$BASE_ISO && -t 0 ]]; then
 fi
 ISO=${ISO:-$OUT_DIR/$BASE_ISO}
 work=$(mktemp -d "$OUT_DIR/work.XXXXXX")
-trap 'rm -rf "$work"' EXIT
+run=mountos-build-$$                          # names of our containers and images
+volume=mountos-ubuntu-$RELEASE
+cleanup() {
+  rm -rf "$work"
+  docker rm -f "$run-system" "$run-live" >/dev/null 2>&1 || true
+  docker rmi -f "$run-image" >/dev/null 2>&1 || true
+  [[ ${KEEP:-0} == 1 ]] || { docker rmi -f "$base" mountos-builder; docker volume rm "$volume"; } >/dev/null 2>&1 || true
+}
+base=
+trap cleanup EXIT
 
 echo "==> verify the base ISO"
 curl -fsS "$MIRROR/SHA256SUMS" -o "$work/SHA256SUMS"
@@ -94,30 +101,72 @@ chmod -R u+rwX,go+rX "$dock"   # one file in the zip is private to its owner
 # The logo where Settings expects Ubuntu's: white for dark mode, dark for light.
 svg() {
   printf '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="240" height="102"><image width="240" height="102" xlink:href="data:image/png;base64,%s"/></svg>\n' \
-    "$(base64 -w0 "$HERE/live/installer/images/$1")"
+    "$(base64 -w0 "$HERE/branding/$1")"
 }
-svg logo-dark.png > "$work/rootfs/usr/share/mountos/ubuntu-logo-text-dark.svg"
-svg logo.png > "$work/rootfs/usr/share/mountos/ubuntu-logo-text.svg"
+svg logo-white.png > "$work/rootfs/usr/share/mountos/ubuntu-logo-text-dark.svg"
+svg logo-black.png > "$work/rootfs/usr/share/mountos/ubuntu-logo-text.svg"
 
-mkdir "$work/extra"
-tar -C "$work/rootfs" --owner=0 --group=0 --mode='u+rwX,go+rX,go-w' \
-  -cf "$work/extra/rootfs.tar" etc usr
+cp -r "$HERE/image" "$HERE/live" "$work/"
+
+echo "==> unpack Ubuntu's system image"
+# --log-driver none: Docker would write all the data passing through to a log
+box() { docker run --rm -i --log-driver none "$@"; }
+docker build -q -t mountos-builder - >/dev/null <<'DOCKER'
+FROM ubuntu:26.04
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends squashfs-tools squashfs-tools-ng python3
+DOCKER
+base=mountos-ubuntu:${want:0:12}
+if ! docker image inspect "$base" >/dev/null 2>&1; then
+  mkdir "$work/casper"
+  for f in minimal minimal.standard.live; do
+    xorriso -osirrox on -indev "$ISO" -extract "/casper/$f.squashfs" "$work/casper/$f.squashfs" 2>/dev/null
+  done
+  docker volume rm "$volume" >/dev/null 2>&1 || true
+  box -v "$work/casper:/casper:ro" -v "$volume:/w" mountos-builder bash -ec '
+    cd /w
+    unsquashfs -q -n -xattrs-exclude "^trusted" -d live /casper/minimal.standard.live.squashfs >/dev/null
+    unsquashfs -q -n -d base /casper/minimal.squashfs >/dev/null'
+  box -v "$volume:/w:ro" mountos-builder tar -C /w/base --xattrs --xattrs-include='security.*' \
+    --numeric-owner --exclude=./var/lib/snapd/snaps/* --exclude=./var/lib/snapd/seed/snaps/* -cf - . |
+    docker import - "$base" >/dev/null
+  rm -rf "$work/casper"
+fi
+
+echo "==> turn it into MountOS (downloads about 300 MB)"
+mkdir "$work/new"
+docker run --name "$run-system" -v "$work:/src:ro" "$base" /bin/bash /src/image/system.sh > "$work/system.log" 2>&1 ||
+  { tail -40 "$work/system.log" >&2; die "image/system.sh failed"; }
+docker commit "$run-system" "$run-image" >/dev/null
+system_size=$(box "$run-image" du -sxB1 / 2>/dev/null | cut -f1)
+
+echo "==> add the live session and the installer"
+docker run --name "$run-live" -v "$work:/src:ro" -v "$volume:/ubuntu:ro" "$run-image" \
+  /bin/bash /src/image/live.sh > "$work/live.log" 2>&1 ||
+  { tail -40 "$work/live.log" >&2; die "image/live.sh failed"; }
+
+echo "==> pack both"
+# xz with 1 MB blocks gives the smallest file.
+pack='tar2sqfs -q -f -b 1048576 -j "$(nproc)"'
+if [[ ${QUICK:-0} == 1 ]]; then pack+=' -c zstd -X level=3 /new'; else pack+=' -c xz -X dictsize=1048576,x86 /new'; fi
+docker diff "$run-live" > "$work/live.diff"
+docker export "$run-live" | box -v "$work/new:/new" -v "$work/live.diff:/diff:ro" -v "$work/image/layer.py:/layer.py:ro" mountos-builder \
+  bash -o pipefail -ec "python3 /layer.py /diff | $pack/minimal.live.squashfs"
 
 cat > "$work/autoinstall.yaml" <<'YAML'
 version: 1
-# '*' keeps every installer screen interactive. 'source' only preselects the
-# smaller "minimized" install.
+# '*' keeps every installer screen interactive.
 interactive-sections: ['*']
 # An updated installer would not have our name in it (live/installer-name) and
 # would call itself Kubuntu.
 refresh-installer:
   update: false
 source:
-  id: ubuntu-desktop-minimal
+  id: mountos
 late-commands:
-  - tar -xf /cdrom/extra/rootfs.tar -C /target --no-overwrite-dir
   - curtin in-target -- /usr/local/sbin/mountos-setup
 YAML
+docker export "$run-system" | box -v "$work/new:/new" -v "$work/image/layer.py:/layer.py:ro" mountos-builder \
+  bash -o pipefail -ec "python3 /layer.py | $pack/minimal.squashfs; chown -R $(id -u):$(id -g) /new"
 
 echo "==> rename the boot menu and refresh its checksum"
 xorriso -osirrox on -indev "$ISO" \
@@ -144,87 +193,69 @@ grep -q "^$NAME $VERSION \"" "$work/info" || die "unexpected .disk/info: $(cat "
 sum=$(md5sum "$work/info" | cut -d' ' -f1)
 sed -i "s|^[0-9a-f]*  \./\.disk/info$|$sum  ./.disk/info|" "$work/md5sum.txt"
 
-echo "==> trim the ISO: other-language layers$([[ $KEEP_NVIDIA == 1 ]] || echo ' and offline NVIDIA drivers')"
+echo "==> choose what goes on the disc"
+# Out: Ubuntu's own images, offline NVIDIA drivers, and kernel packages that are
+# already inside our image.
 xorriso -indev "$ISO" -find / -type f 2>/dev/null | tr -d "'" > "$work/files"
-pattern='^/casper/minimal(\.standard)?(\.enhanced-secureboot)?\.(de|es|fr|it|pt|ru|zh)\.'
-[[ $KEEP_NVIDIA == 1 ]] || pattern="$pattern|^/pool/.*nvidia.*\\.deb$"
+pattern='^/casper/minimal\.|^/pool/.*nvidia.*\.deb$|^/pool/.*/linux-(image|modules|headers|main-modules)-7.*\.deb$'
 mapfile -t drop < <(grep -E "$pattern" "$work/files")
-((${#drop[@]})) || die "nothing matched to trim; has the ISO layout changed?"
-for f in "${drop[@]}"; do
-  awk -v p=".$f" '$2 != p' "$work/md5sum.txt" > "$work/md5sum.new"
-  mv "$work/md5sum.new" "$work/md5sum.txt"
-done
+((${#drop[@]} > 20)) || die "too little to remove; has the ISO layout changed?"
+printf '.%s\n' "${drop[@]}" > "$work/dropped"
+awk 'NR == FNR {gone[$1]; next} !($2 in gone)' "$work/dropped" "$work/md5sum.txt" > "$work/md5sum.new"
+mv "$work/md5sum.new" "$work/md5sum.txt"
 
-# Tell the installer that only English is preinstalled now.
-xorriso -osirrox on -indev "$ISO" \
-  -extract /casper/install-sources.yaml "$work/install-sources.yaml" 2>/dev/null
-chmod u+w "$work/install-sources.yaml"
-sed -i -E '/^  - (de|es|fr|it|pt|ru|zh)$/d' "$work/install-sources.yaml"
-sum=$(md5sum "$work/install-sources.yaml" | cut -d' ' -f1)
-sed -i "s|^[0-9a-f]*  \./casper/install-sources\.yaml$|$sum  ./casper/install-sources.yaml|" "$work/md5sum.txt"
+# The installer's list of systems to install: just this one.
+cat > "$work/new/install-sources.yaml" <<YAML
+version: 2
+kernel:
+  default: linux-generic-hwe-24.04
+sources:
+- default: true
+  id: mountos
+  name: {en: $NAME}
+  description: {en: A minimal and fast desktop.}
+  locale_support: langpack
+  path: minimal.squashfs
+  size: $system_size
+  type: fsimage-layered
+  variant: desktop
+  variations:
+    minimal: {path: minimal.squashfs, size: $system_size}
+YAML
 
-echo "==> put the MountOS logo on the installer's boot splash and live session"
+echo "==> put the MountOS logo on the installer's boot splash"
 # The kernel unpacks initrd archives in order, so files in one added at the end
 # replace earlier ones. The original contents are not modified.
-xorriso -osirrox on -indev "$ISO" -extract /casper/initrd "$work/initrd" 2>/dev/null
-chmod u+w "$work/initrd"
-theme=usr/share/plymouth/themes/spinner
-mkdir -p "$work/splash/$theme"
-cp "$HERE/rootfs/usr/share/mountos/boot-logo.png" "$work/splash/$theme/watermark.png"
+xorriso -osirrox on -indev "$ISO" -extract /casper/initrd "$work/new/initrd" 2>/dev/null
+chmod u+w "$work/new/initrd"
+themes=usr/share/plymouth/themes
+mkdir -p "$work/splash/$themes"/{spinner,bgrt,ubuntu-text} "$work/splash/conf/conf.d"
+cp "$HERE/rootfs/usr/share/mountos/boot-logo.png" "$work/splash/$themes/spinner/watermark.png"
 # the installer's boot files use the theme called bgrt, so ours takes its place
-mkdir -p "$work/splash/usr/share/plymouth/themes/bgrt"
-cp "$HERE/rootfs/usr/share/plymouth/themes/mountos/mountos.plymouth" \
-  "$work/splash/usr/share/plymouth/themes/bgrt/bgrt.plymouth"
+cp "$HERE/rootfs/$themes/mountos/mountos.plymouth" "$work/splash/$themes/bgrt/bgrt.plymouth"
 # the text version, used when there are no graphics
-mkdir -p "$work/splash/usr/share/plymouth/themes/ubuntu-text"
-cp "$HERE/rootfs/usr/share/plymouth/themes/mountos-text/mountos-text.plymouth" \
-  "$work/splash/usr/share/plymouth/themes/ubuntu-text/ubuntu-text.plymouth"
-# the same logo and wallpaper for the live session, applied by a casper hook
-mkdir -p "$work/splash/mountos" "$work/splash/scripts/casper-bottom"
-install -m 0755 "$HERE/live/34disable_kde_services" "$work/splash/scripts/casper-bottom/"
-cp "$HERE/rootfs/usr/share/mountos/wallpaper.png" "$work/splash/mountos/"
-cp "$work/rootfs/usr/share/mountos/"ubuntu-logo-text*.svg "$work/splash/mountos/"
-cp -r "$dock" "$work/splash/mountos/"
-# the icon theme and pointer for the live session, packed so it takes little memory. The
-# installer's launcher asks for an icon called ubiquity.
-mkdir "$work/liveicons"
-cp -r "$work/rootfs/usr/share/icons"/WhiteSur* "$work/liveicons/"
-cp "$work/rootfs/usr/share/icons/hicolor/256x256/apps/mountos-logo.png" "$work/liveicons/WhiteSur/apps/scalable/ubiquity.png"
-rm -f "$work/liveicons"/*/icon-theme.cache
-curl -fsSL "$CURSOR_URL" -o "$work/cursor.deb"
-echo "$CURSOR_SHA  $work/cursor.deb" | sha256sum -c --quiet || die "checksum mismatch: Bibata"
-dpkg-deb -x "$work/cursor.deb" "$work/cursor"
-cp -r "$work/cursor/usr/share/icons/Bibata-Modern-Ice" "$work/liveicons/"
-mksquashfs "$work/liveicons" "$work/splash/mountos/icons.squashfs" -comp zstd -all-root -quiet -no-progress
-# the live session's terminal colours, icons and dock apps
-mkdir -p "$work/splash/mountos/dconf"
-{
-  awk '/^\[/ {on = /^\[org\/gnome\/Ptyxis/} on' "$HERE/rootfs/etc/dconf/db/local.d/00-mountos"
-  printf '%s\n' "[org/gnome/desktop/interface]" "icon-theme='WhiteSur'" "cursor-theme='Bibata-Modern-Ice'"
-  echo "[org/gnome/shell]"
-  echo "favorite-apps=['ubuntu-desktop-bootstrap_ubuntu-desktop-bootstrap.desktop', 'firefox_firefox.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Ptyxis.desktop']"
-} > "$work/splash/mountos/dconf/00-mountos"
-echo "$NAME $VERSION" > "$work/splash/mountos/name"
-cp -r "$HERE/live/installer" "$HERE/live/installer-name" "$HERE/live/mountos-installer-name.service" "$work/splash/mountos/"
-cp "$HERE/rootfs/usr/share/icons/hicolor/256x256/apps/mountos-logo.png" "$work/splash/mountos/icon.png"
-size=$(stat -c %s "$work/initrd")
-truncate -s $(((size + 3) / 4 * 4)) "$work/initrd"
-(cd "$work/splash" && find . -mindepth 1 | sort | cpio -o -H newc -R 0:0 --quiet | gzip -9) >> "$work/initrd"
-sum=$(md5sum "$work/initrd" | cut -d' ' -f1)
-sed -i "s|^[0-9a-f]*  \./casper/initrd$|$sum  ./casper/initrd|" "$work/md5sum.txt"
+cp "$HERE/rootfs/$themes/mountos-text/mountos-text.plymouth" "$work/splash/$themes/ubuntu-text/ubuntu-text.plymouth"
+# which image the live session starts from
+echo "LAYERFS_PATH=minimal.live.squashfs" > "$work/splash/conf/conf.d/default-layer.conf"
+size=$(stat -c %s "$work/new/initrd")
+truncate -s $(((size + 3) / 4 * 4)) "$work/new/initrd"
+(cd "$work/splash" && find . -mindepth 1 | sort | cpio -o -H newc -R 0:0 --quiet | gzip -9) >> "$work/new/initrd"
+
+for f in install-sources.yaml initrd minimal.squashfs minimal.live.squashfs; do
+  sed -i "\|  \./casper/$f\$|d" "$work/md5sum.txt"
+  (cd "$work/new" && md5sum "$f") | sed 's|  |  ./casper/|' >> "$work/md5sum.txt"
+done
 
 echo "==> pack the new ISO (boot records are copied from the original)"
 rm -f "$OUT"
 xorriso -indev "$ISO" -outdev "$OUT" \
   -volid "$NAME $VERSION" \
+  -rm "${drop[@]}" -- \
   -map "$work/autoinstall.yaml" /autoinstall.yaml \
-  -map "$work/extra" /extra \
   -map "$work/grub.cfg" /boot/grub/grub.cfg \
   -map "$work/info" /.disk/info \
   -map "$work/md5sum.txt" /md5sum.txt \
-  -map "$work/install-sources.yaml" /casper/install-sources.yaml \
-  -map "$work/initrd" /casper/initrd \
-  -rm "${drop[@]}" -- \
+  -map "$work/new" /casper \
   -boot_image any replay
 
 echo "==> done: $OUT"

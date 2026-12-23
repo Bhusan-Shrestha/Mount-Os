@@ -8,7 +8,7 @@ Before=display-manager.service
 Type=oneshot
 RemainAfterExit=yes
 # snapd has just rewritten the launcher, with "RELEASE" where the name belongs
-ExecStart=-/bin/sh -c 'sed -i "s/RELEASE/$(cat /etc/mountos-live-name)/" /var/lib/snapd/desktop/applications/ubuntu-desktop-bootstrap_*.desktop'
+ExecStart=-/bin/sh -c 'sed -i "s/RELEASE/26/" /var/lib/snapd/desktop/applications/ubuntu-desktop-bootstrap_*.desktop'
 ExecStart=/usr/local/sbin/mountos-installer-name
 
 [Install]

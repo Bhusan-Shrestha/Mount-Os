@@ -1,0 +1,18 @@
+# Files nobody needs on a PC, left out to keep the system small.
+# Chips for data centre switches and network cards, and for ARM laptops:
+path-exclude=/usr/lib/firmware/mellanox/*
+path-exclude=/usr/lib/firmware/mrvl/prestera/*
+path-exclude=/usr/lib/firmware/netronome/*
+path-exclude=/usr/lib/firmware/qcom/*
+path-exclude=/usr/lib/firmware/qed/*
+# Manuals and package notes; the licences stay.
+path-exclude=/usr/share/doc/*
+path-include=/usr/share/doc/*/copyright
+path-exclude=/usr/share/info/*
+# The emoji picker's word lists, except English.
+path-exclude=/usr/share/ibus/dicts/emoji-*.dict
+path-include=/usr/share/ibus/dicts/emoji-en*.dict
+# One Korean font is enough for web pages.
+path-exclude=/usr/share/fonts/truetype/nanum/*
+path-include=/usr/share/fonts/truetype/nanum/NanumGothic.ttf
+path-include=/usr/share/fonts/truetype/nanum/NanumGothicBold.ttf

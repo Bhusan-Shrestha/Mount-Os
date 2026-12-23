@@ -10,5 +10,6 @@ path-exclude=/usr/share/gnome-shell/extensions/web-search-provider@ubuntu.com/*
 # The "Ubuntu Desktop" page in Settings, and Ubuntu's wallpapers. Other packages
 # need the packages these come from, so leave out just the files.
 path-exclude=/usr/share/applications/gnome-ubuntu-panel.desktop
+path-exclude=/usr/share/applications/gnome-language-selector.desktop
 path-exclude=/usr/share/backgrounds/*
 path-exclude=/usr/share/gnome-background-properties/*-wallpapers.xml

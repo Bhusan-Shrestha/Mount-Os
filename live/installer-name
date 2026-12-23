@@ -5,6 +5,8 @@ The installer can only call itself by the name of an official Ubuntu flavour.
 "Kubuntu" is as long as "MountOS", so put our name in its place in a copy of the
 app's code, lay that copy over the original, and choose that flavour. If the app
 does not look as expected, nothing changes and it says Ubuntu.
+
+The app leaves out languages that have no name, so Japanese gets an empty one.
 """
 import pathlib
 import subprocess
@@ -29,13 +31,19 @@ def rename(code):
     return code.replace(old, new) if code.count(old) == 1 else None
 
 
+def without_language(code, name):
+    text = name.encode("utf-16-le")
+    old = len(text).to_bytes(8, "little") + text
+    return code.replace(old, bytes(8) + text) if code.count(old) == 1 else code
+
+
 if __name__ == "__main__":
     app = pathlib.Path("/snap/ubuntu-desktop-bootstrap/current/bin/lib/libapp.so")
     code = rename(app.read_bytes())
     if code is None:
         sys.exit("the installer app has changed; leaving its name alone")
     copy = pathlib.Path("/var/lib/mountos-installer.so")
-    copy.write_bytes(code)
+    copy.write_bytes(without_language(code, "日本語"))
     subprocess.run(["mount", "--bind", copy, app], check=True)
     with open("/usr/share/desktop-provision/whitelabel.yaml", "a") as config:
         config.write("flavor: kubuntu\n")

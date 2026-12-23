@@ -1,0 +1,7 @@
+{
+  "uuid": "lockscreen@mountos",
+  "name": "MountOS Lock Screen",
+  "description": "Shows the wallpaper on the lock screen as it is, without blur.",
+  "shell-version": ["50"],
+  "session-modes": ["user", "unlock-dialog"]
+}

@@ -1,0 +1,6 @@
+# MountOS has no snap. Some Ubuntu packages (firefox, chromium-browser,
+# thunderbird) would bring it back; get those apps from Software instead.
+# To use snap anyway, delete this file and install snapd.
+Package: snapd
+Pin: release *
+Pin-Priority: -10

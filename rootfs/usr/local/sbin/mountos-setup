@@ -1,55 +1,7 @@
 #!/bin/bash
-# Runs inside the new system during installation. Needs no network.
+# Runs inside the new system during installation: the one setting that depends
+# on the PC. Everything else is already in the image (image/ in the source).
 set -euo pipefail
-
-# Branding. dpkg-divert stops package updates from overwriting our files.
-dpkg-divert --local --rename --add /usr/lib/os-release
-/usr/local/sbin/mountos-osrelease
-# ID, VERSION_ID and the codename stay "ubuntu" so apt sources and PPAs work.
-
-mark=/usr/share/plymouth/themes/spinner/watermark.png
-dpkg-divert --local --rename --add "$mark"
-cp /usr/share/mountos/boot-logo.png "$mark"
-# The dock's app button: nine dots, not Ubuntu's logo.
-icons=/usr/share/icons/Yaru/scalable/actions
-dpkg-divert --local --rename --add "$icons/view-app-grid-ubuntu-symbolic.svg"
-cp "$icons/view-app-grid-symbolic.svg" "$icons/view-app-grid-ubuntu-symbolic.svg"
-# The boot screen, and its text version for when there are no graphics. Ubuntu's
-# own have lower priorities (110 and 50).
-update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth \
-  /usr/share/plymouth/themes/mountos/mountos.plymouth 200
-update-alternatives --install /usr/share/plymouth/themes/text.plymouth text.plymouth \
-  /usr/share/plymouth/themes/mountos-text/mountos-text.plymouth 200
-
-# The logo on the About page of Settings, for dark and light mode.
-for f in ubuntu-logo-text-dark.svg ubuntu-logo-text.svg; do
-  dpkg-divert --local --rename --add "/usr/share/pixmaps/$f"
-  cp "/usr/share/mountos/$f" "/usr/share/pixmaps/$f"
-done
-# Ubuntu's dock and other extensions, its page in Settings and its wallpapers.
-# /etc/dpkg/dpkg.cfg.d/99-mountos-extensions keeps updates from restoring them.
-for ext in ding@rastersoft.com snapd-prompting@canonical.com \
-           snapd-search-provider@canonical.com tiling-assistant@ubuntu.com \
-           ubuntu-appindicators@ubuntu.com ubuntu-dock@ubuntu.com \
-           web-search-provider@ubuntu.com; do
-  rm -rf "/usr/share/gnome-shell/extensions/$ext"
-done
-rm -rf /usr/share/backgrounds/* /usr/share/gnome-background-properties/*-wallpapers.xml \
-  /usr/share/applications/gnome-ubuntu-panel.desktop
-
-greeter=/etc/gdm3/greeter.dconf-defaults
-if [[ -f $greeter ]]; then
-  cat >> "$greeter" <<'CONF'
-
-[org/gnome/login-screen]
-logo='/usr/share/mountos/boot-logo.png'
-
-[org/gnome/desktop/interface]
-cursor-theme='Bibata-Modern-Ice'
-font-name='Adwaita Sans 11'
-accent-color='blue'
-CONF
-fi
 
 # Low-memory mode for machines with about 3 GB of RAM or less.
 mem_kb=${MEM_KB:-$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)}
@@ -64,14 +16,5 @@ CONF
   mkdir -p /etc/systemd/zram-generator.conf.d
   printf '[zram0]\nzram-size = ram\n' > /etc/systemd/zram-generator.conf.d/lite.conf
   printf 'vm.swappiness=180\nvm.page-cluster=0\n' > /etc/sysctl.d/99-mountos-lite.conf
+  dconf update
 fi
-
-for ext in clipboard-indicator@tudmotu.com dash-to-dock@micxgx.gmail.com; do
-  glib-compile-schemas "/usr/share/gnome-shell/extensions/$ext/schemas"
-done
-dconf update
-systemctl enable distro-first-boot.service
-# Ubuntu's welcome screens at first login, and after an upgrade.
-systemctl --global mask gnome-initial-setup-first-login.service \
-  gnome-initial-setup-upgrade-login.service
-update-initramfs -u

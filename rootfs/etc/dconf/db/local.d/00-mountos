@@ -18,11 +18,13 @@ enable-hot-corners=false
 button-layout=':minimize,maximize,close'
 
 [org/gnome/desktop/background]
+primary-color='#000000'
 picture-uri='file:///usr/share/mountos/wallpaper.png'
 picture-uri-dark='file:///usr/share/mountos/wallpaper.png'
 picture-options='zoom'
 
 [org/gnome/desktop/screensaver]
+primary-color='#000000'
 picture-uri='file:///usr/share/mountos/wallpaper.png'
 
 [org/gnome/desktop/peripherals/keyboard]
@@ -63,7 +65,7 @@ font-name='Monospace 10'
 palette='xterm'
 
 [org/gnome/shell]
-enabled-extensions=['clipboard-indicator@tudmotu.com', 'dash-to-dock@micxgx.gmail.com']
+enabled-extensions=['clipboard-indicator@tudmotu.com', 'dash-to-dock@micxgx.gmail.com', 'lockscreen@mountos']
 disabled-extensions=['ubuntu-dock@ubuntu.com', 'ding@rastersoft.com', 'snapd-prompting@canonical.com', 'snapd-search-provider@canonical.com', 'tiling-assistant@ubuntu.com', 'ubuntu-appindicators@ubuntu.com', 'web-search-provider@ubuntu.com']
 favorite-apps=['org.gnome.Nautilus.desktop', 'brave-browser.desktop', 'org.gnome.Ptyxis.desktop', 'org.gnome.Software.desktop']
 
@@ -81,7 +83,11 @@ click-action='focus-or-appspread'
 scroll-action='switch-workspace'
 show-mounts=false
 
-# Less work in the background.
+# Less work in the background. Typing in the overview would start the whole app
+# store, which then stays in memory.
+[org/gnome/desktop/search-providers]
+disabled=['org.gnome.Software.desktop']
+
 [org/gnome/software]
 download-updates=false
 
