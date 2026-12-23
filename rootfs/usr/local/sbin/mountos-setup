@@ -15,6 +15,9 @@ cp /usr/share/mountos/boot-logo.png "$mark"
 middle=/usr/share/plymouth/themes/spinner/bgrt-fallback.png
 dpkg-divert --local --rename --add "$middle"
 cp /usr/share/mountos/boot-blank.png "$middle"
+# The text version of the boot screen. Ubuntu's own has priority 50.
+update-alternatives --install /usr/share/plymouth/themes/text.plymouth text.plymouth \
+  /usr/share/plymouth/themes/mountos-text/mountos-text.plymouth 200
 
 greeter=/etc/gdm3/greeter.dconf-defaults
 if [[ -f $greeter ]]; then

@@ -67,6 +67,6 @@ Reboot now and then so kernel updates take effect.
 
 ## Before sharing the ISO
 
-The installer app and some internal names (system ID, package sources, Secure Boot
+Sentences in the installer app and some internal names (system ID, package sources, Secure Boot
 folder) still say Ubuntu. Read https://ubuntu.com/legal/IP before distributing it.
 Keep `CREDITS.txt`: the photo licences require naming the authors.

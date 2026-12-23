@@ -18,6 +18,15 @@ sed -i "s/^accent-color = 'orange'/accent-color = 'blue'/" \
   /root/usr/share/glib-2.0/schemas/10_ubuntu-settings.gschema.override
 chroot /root glib-compile-schemas /usr/share/glib-2.0/schemas/ || true
 printf "\n[org/gnome/desktop/interface]\naccent-color='blue'\n" >> /root/etc/gdm3/greeter.dconf-defaults
+# logo, colours and slide of the installer
+mkdir -p /root/usr/share/desktop-provision
+cp -r /mountos/installer/. /root/usr/share/desktop-provision/
+# splash shown when the live session shuts down
+themes=usr/share/plymouth/themes
+for f in spinner/watermark.png spinner/bgrt-fallback.png ubuntu-text/ubuntu-text.plymouth; do
+  rm -f "/root/$themes/$f"
+  cp "/$themes/$f" "/root/$themes/$f"
+done
 sed -i "s/^PRETTY_NAME=.*/PRETTY_NAME=\"$(cat /mountos/name)\"/" /root/usr/lib/os-release
 
 log_end_msg

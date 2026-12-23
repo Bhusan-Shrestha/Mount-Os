@@ -99,11 +99,27 @@ YAML
 echo "==> rename the boot menu and refresh its checksum"
 xorriso -osirrox on -indev "$ISO" \
   -extract /boot/grub/grub.cfg "$work/grub.cfg" \
+  -extract /.disk/info "$work/info" \
   -extract /md5sum.txt "$work/md5sum.txt" 2>/dev/null
-chmod u+w "$work/grub.cfg" "$work/md5sum.txt"
+chmod u+w "$work/grub.cfg" "$work/info" "$work/md5sum.txt"
 sed -i "s/Try or Install Ubuntu/Try or Install $NAME/; s/\"Ubuntu (safe graphics)\"/\"$NAME (safe graphics)\"/" "$work/grub.cfg"
+# BIOS machines: start Linux in graphics mode, so the boot screen can show the
+# logo instead of text. UEFI is always in graphics mode.
+sed -i -e "s/^    set gfxpayload=keep$/    set gfxpayload=\$mode/" \
+  -e "0,/^menuentry/s/^menuentry/set mode=keep\nif [ \"\$grub_platform\" = \"pc\" ]; then\n    insmod all_video\n    set mode=1024x768x32,1024x768,auto\nfi\n&/" \
+  -e "s/ --- quiet splash$/ --- quiet loglevel=3 splash/" "$work/grub.cfg"   # 3 = no driver errors over the logo; they stay in the journal
+[[ $(grep -c 'gfxpayload=\$mode' "$work/grub.cfg") == 2 && $(grep -c 'loglevel=3' "$work/grub.cfg") == 2 ]] ||
+  die "the boot menu has changed; update the edits above"
 sum=$(md5sum "$work/grub.cfg" | cut -d' ' -f1)
 sed -i "s|^[0-9a-f]*  \./boot/grub/grub\.cfg$|$sum  ./boot/grub/grub.cfg|" "$work/md5sum.txt"
+
+# The disc's own name, shown by the installer. The installer needs the quotes.
+# VirtualBox reads it too: seeing Ubuntu, it offered an unattended install that
+# replaced our boot menu.
+sed -i "s/^Ubuntu [^\"]*\"[^\"]*\"/$NAME $VERSION \"$NAME\"/" "$work/info"
+grep -q "^$NAME $VERSION \"" "$work/info" || die "unexpected .disk/info: $(cat "$work/info")"
+sum=$(md5sum "$work/info" | cut -d' ' -f1)
+sed -i "s|^[0-9a-f]*  \./\.disk/info$|$sum  ./.disk/info|" "$work/md5sum.txt"
 
 echo "==> trim the ISO: other-language layers$([[ $KEEP_NVIDIA == 1 ]] || echo ' and offline NVIDIA drivers')"
 xorriso -indev "$ISO" -find / -type f 2>/dev/null | tr -d "'" > "$work/files"
@@ -133,6 +149,10 @@ theme=usr/share/plymouth/themes/spinner
 mkdir -p "$work/splash/$theme"
 cp "$HERE/rootfs/usr/share/mountos/boot-logo.png" "$work/splash/$theme/watermark.png"
 cp "$HERE/rootfs/usr/share/mountos/boot-blank.png" "$work/splash/$theme/bgrt-fallback.png"
+# the text version, used when there are no graphics
+mkdir -p "$work/splash/usr/share/plymouth/themes/ubuntu-text"
+cp "$HERE/rootfs/usr/share/plymouth/themes/mountos-text/mountos-text.plymouth" \
+  "$work/splash/usr/share/plymouth/themes/ubuntu-text/ubuntu-text.plymouth"
 # the same logo and wallpaper for the live session, applied by a casper hook
 mkdir -p "$work/splash/mountos" "$work/splash/scripts/casper-bottom"
 install -m 0755 "$HERE/live/34disable_kde_services" "$work/splash/scripts/casper-bottom/"
@@ -140,6 +160,7 @@ cp "$HERE/rootfs/usr/share/mountos/wallpaper.png" "$work/splash/mountos/"
 printf '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="240" height="128"><image width="240" height="128" xlink:href="data:image/png;base64,%s"/></svg>\n' \
   "$(base64 -w0 "$HERE/rootfs/usr/share/mountos/boot-logo.png")" > "$work/splash/mountos/logo.svg"
 echo "$NAME $VERSION" > "$work/splash/mountos/name"
+cp -r "$HERE/live/installer" "$work/splash/mountos/installer"
 size=$(stat -c %s "$work/initrd")
 truncate -s $(((size + 3) / 4 * 4)) "$work/initrd"
 (cd "$work/splash" && find . -mindepth 1 | sort | cpio -o -H newc -R 0:0 --quiet | gzip -9) >> "$work/initrd"
@@ -153,6 +174,7 @@ xorriso -indev "$ISO" -outdev "$OUT" \
   -map "$work/autoinstall.yaml" /autoinstall.yaml \
   -map "$work/extra" /extra \
   -map "$work/grub.cfg" /boot/grub/grub.cfg \
+  -map "$work/info" /.disk/info \
   -map "$work/md5sum.txt" /md5sum.txt \
   -map "$work/install-sources.yaml" /casper/install-sources.yaml \
   -map "$work/initrd" /casper/initrd \

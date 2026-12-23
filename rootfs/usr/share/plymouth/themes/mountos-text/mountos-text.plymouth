@@ -1,0 +1,11 @@
+[Plymouth Theme]
+Name=MountOS Text
+Description=Boot screen for when no graphics are available
+ModuleName=ubuntu-text
+
+[ubuntu-text]
+title=MountOS 26
+black=0x000000
+white=0xffffff
+brown=0x3584e4
+blue=0x5e5c64

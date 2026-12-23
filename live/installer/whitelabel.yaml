@@ -1,0 +1,28 @@
+# Settings of Ubuntu's installer app, copied to /usr/share/desktop-provision in
+# the live session. Its sentences ("Install Ubuntu") are fixed inside the app.
+app-name: "MountOS Installer"
+theme:
+  light:
+    accent-color: "#3584e4"
+    elevated-button-color: "#3584e4"
+    elevated-button-text-color: "#ffffff"
+  dark:
+    accent-color: "#3584e4"
+    elevated-button-color: "#3584e4"
+    elevated-button-text-color: "#ffffff"
+pages:
+  locale:
+    image: "logo.png"
+    image-dark: "logo-dark.png"
+  try-or-install:
+    image: "logo.png"
+    image-dark: "logo-dark.png"
+  refresh:
+    image: "logo.png"
+    image-dark: "logo-dark.png"
+  done:
+    image: "logo.png"
+    image-dark: "logo-dark.png"
+  storage-icon:
+    image: "logo.png"
+    image-dark: "logo-dark.png"
