@@ -148,7 +148,10 @@ chmod u+w "$work/initrd"
 theme=usr/share/plymouth/themes/spinner
 mkdir -p "$work/splash/$theme"
 cp "$HERE/rootfs/usr/share/mountos/boot-logo.png" "$work/splash/$theme/watermark.png"
-cp "$HERE/rootfs/usr/share/mountos/boot-blank.png" "$work/splash/$theme/bgrt-fallback.png"
+# the installer's boot files use the theme called bgrt, so ours takes its place
+mkdir -p "$work/splash/usr/share/plymouth/themes/bgrt"
+cp "$HERE/rootfs/usr/share/plymouth/themes/mountos/mountos.plymouth" \
+  "$work/splash/usr/share/plymouth/themes/bgrt/bgrt.plymouth"
 # the text version, used when there are no graphics
 mkdir -p "$work/splash/usr/share/plymouth/themes/ubuntu-text"
 cp "$HERE/rootfs/usr/share/plymouth/themes/mountos-text/mountos-text.plymouth" \
@@ -161,6 +164,7 @@ printf '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1
   "$(base64 -w0 "$HERE/rootfs/usr/share/mountos/boot-logo.png")" > "$work/splash/mountos/logo.svg"
 echo "$NAME $VERSION" > "$work/splash/mountos/name"
 cp -r "$HERE/live/installer" "$work/splash/mountos/installer"
+cp "$HERE/rootfs/usr/share/icons/hicolor/256x256/apps/mountos-logo.png" "$work/splash/mountos/icon.png"
 size=$(stat -c %s "$work/initrd")
 truncate -s $(((size + 3) / 4 * 4)) "$work/initrd"
 (cd "$work/splash" && find . -mindepth 1 | sort | cpio -o -H newc -R 0:0 --quiet | gzip -9) >> "$work/initrd"

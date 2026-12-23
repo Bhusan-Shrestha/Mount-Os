@@ -10,12 +10,14 @@ dpkg-divert --local --rename --add /usr/lib/os-release
 mark=/usr/share/plymouth/themes/spinner/watermark.png
 dpkg-divert --local --rename --add "$mark"
 cp /usr/share/mountos/boot-logo.png "$mark"
-# Shown in the middle of the boot screen on BIOS machines: Ubuntu's logo there,
-# an empty image here, because the MountOS logo is already below it.
-middle=/usr/share/plymouth/themes/spinner/bgrt-fallback.png
-dpkg-divert --local --rename --add "$middle"
-cp /usr/share/mountos/boot-blank.png "$middle"
-# The text version of the boot screen. Ubuntu's own has priority 50.
+# The dock's app button: nine dots, not Ubuntu's logo.
+icons=/usr/share/icons/Yaru/scalable/actions
+dpkg-divert --local --rename --add "$icons/view-app-grid-ubuntu-symbolic.svg"
+cp "$icons/view-app-grid-symbolic.svg" "$icons/view-app-grid-ubuntu-symbolic.svg"
+# The boot screen, and its text version for when there are no graphics. Ubuntu's
+# own have lower priorities (110 and 50).
+update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth \
+  /usr/share/plymouth/themes/mountos/mountos.plymouth 200
 update-alternatives --install /usr/share/plymouth/themes/text.plymouth text.plymouth \
   /usr/share/plymouth/themes/mountos-text/mountos-text.plymouth 200
 

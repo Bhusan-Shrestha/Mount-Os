@@ -1,0 +1,76 @@
+[Plymouth Theme]
+Name=MountOS
+Description=Logo and one thin progress line on black
+ModuleName=two-step
+
+[two-step]
+Font=Ubuntu 12
+TitleFont=Ubuntu Light 30
+# the logo is spinner/watermark.png; the password box pictures are there too
+ImageDir=/usr/share/plymouth/themes/spinner
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.45
+ProgressBarHorizontalAlignment=.5
+ProgressBarVerticalAlignment=.6
+ProgressBarWidth=160
+ProgressBarHeight=3
+ProgressBarBackgroundColor=0x2a2a2a
+ProgressBarForegroundColor=0xffffff
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.75
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.2
+HorizontalAlignment=.5
+VerticalAlignment=.7
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x000000
+BackgroundEndColor=0x000000
+MessageBelowAnimation=true
+
+[boot-up]
+UseAnimation=false
+UseEndAnimation=false
+UseProgressBar=true
+
+[shutdown]
+UseAnimation=false
+UseEndAnimation=false
+UseProgressBar=false
+
+[reboot]
+UseAnimation=false
+UseEndAnimation=false
+UseProgressBar=false
+
+[updates]
+UseAnimation=false
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Installing Updates...
+SubTitle=Do not turn off your computer
+
+[system-upgrade]
+UseAnimation=false
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Upgrading System...
+SubTitle=Do not turn off your computer
+
+[firmware-upgrade]
+UseAnimation=false
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Upgrading Firmware...
+SubTitle=Do not turn off your computer
+
+[system-reset]
+UseAnimation=false
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Resetting System...
+SubTitle=Do not turn off your computer
