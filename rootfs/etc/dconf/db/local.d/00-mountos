@@ -15,7 +15,7 @@ show-battery-percentage=true
 enable-hot-corners=false
 
 [org/gnome/desktop/wm/preferences]
-button-layout='close,minimize,maximize:'
+button-layout=':minimize,maximize,close'
 
 [org/gnome/desktop/background]
 picture-uri='file:///usr/share/mountos/wallpaper.png'

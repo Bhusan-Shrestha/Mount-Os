@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the MountOS installer ISO from the official Ubuntu 26.04 desktop ISO.
 #
-# Needs:  sudo apt install xorriso curl gpgv ubuntu-keyring git cpio unzip
+# Needs:  sudo apt install xorriso curl gpgv ubuntu-keyring git cpio unzip squashfs-tools
 # Usage:  ./build.sh      asks for an ISO you already have, else downloads it
 #         ISO=/path/to/ubuntu.iso ./build.sh      skips the question
 # No root needed. Allow about 15 GB of free disk.
@@ -17,6 +17,8 @@ CLIP_REPO=https://github.com/Tudmotu/gnome-shell-extension-clipboard-indicator
 CLIP_COMMIT=f4e191e667d45264efe80f57d309ff46095eee9f   # tag v73
 DOCK_URL=https://extensions.gnome.org/extension-data/dash-to-dockmicxgx.gmail.com.v111.shell-extension.zip
 DOCK_SHA=570c4f6ffffee71c13c6f97bc3beddf0f0edc3d0cef01dbc79473ffa3b2c92fb
+CURSOR_URL=http://archive.ubuntu.com/ubuntu/pool/universe/b/bibata-cursor-theme/bibata-cursor-theme_2.0.6-1build1_all.deb
+CURSOR_SHA=4cdf279937437a3295a57769750426a41c3f6e5c05d282c9af48f6744bae2acc
 HERE=$(cd "$(dirname "$0")" && pwd)
 VERSION=${RELEASE%%.*}                         # the number people see: 26
 OUT_DIR=${OUT_DIR:-$HERE/out}
@@ -26,7 +28,7 @@ OUT=$OUT_DIR/mountos-$VERSION.iso
 KEEP_NVIDIA=${KEEP_NVIDIA:-0}
 
 die() { echo "error: $*" >&2; exit 1; }
-for tool in xorriso curl gpgv git cpio unzip gzip sha256sum md5sum tar; do
+for tool in xorriso curl gpgv git cpio unzip mksquashfs dpkg-deb gzip sha256sum md5sum tar; do
   command -v "$tool" >/dev/null || die "missing tool: $tool"
 done
 
@@ -183,10 +185,22 @@ install -m 0755 "$HERE/live/34disable_kde_services" "$work/splash/scripts/casper
 cp "$HERE/rootfs/usr/share/mountos/wallpaper.png" "$work/splash/mountos/"
 cp "$work/rootfs/usr/share/mountos/"ubuntu-logo-text*.svg "$work/splash/mountos/"
 cp -r "$dock" "$work/splash/mountos/"
-# the live session's terminal colours and dock apps
+# the icon theme and pointer for the live session, packed so it takes little memory. The
+# installer's launcher asks for an icon called ubiquity.
+mkdir "$work/liveicons"
+cp -r "$work/rootfs/usr/share/icons"/WhiteSur* "$work/liveicons/"
+cp "$work/rootfs/usr/share/icons/hicolor/256x256/apps/mountos-logo.png" "$work/liveicons/WhiteSur/apps/scalable/ubiquity.png"
+rm -f "$work/liveicons"/*/icon-theme.cache
+curl -fsSL "$CURSOR_URL" -o "$work/cursor.deb"
+echo "$CURSOR_SHA  $work/cursor.deb" | sha256sum -c --quiet || die "checksum mismatch: Bibata"
+dpkg-deb -x "$work/cursor.deb" "$work/cursor"
+cp -r "$work/cursor/usr/share/icons/Bibata-Modern-Ice" "$work/liveicons/"
+mksquashfs "$work/liveicons" "$work/splash/mountos/icons.squashfs" -comp zstd -all-root -quiet -no-progress
+# the live session's terminal colours, icons and dock apps
 mkdir -p "$work/splash/mountos/dconf"
 {
   awk '/^\[/ {on = /^\[org\/gnome\/Ptyxis/} on' "$HERE/rootfs/etc/dconf/db/local.d/00-mountos"
+  printf '%s\n' "[org/gnome/desktop/interface]" "icon-theme='WhiteSur'" "cursor-theme='Bibata-Modern-Ice'"
   echo "[org/gnome/shell]"
   echo "favorite-apps=['ubuntu-desktop-bootstrap_ubuntu-desktop-bootstrap.desktop', 'firefox_firefox.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Ptyxis.desktop']"
 } > "$work/splash/mountos/dconf/00-mountos"

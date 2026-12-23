@@ -36,7 +36,14 @@ CONF
 chroot /root glib-compile-schemas "$ext/dash-to-dock@micxgx.gmail.com/schemas" || true
 chroot /root glib-compile-schemas /usr/share/glib-2.0/schemas/ || true
 printf "\n[org/gnome/desktop/interface]\naccent-color='blue'\n" >> /root/etc/gdm3/greeter.dconf-defaults
-# terminal colours and the apps in the dock
+# the WhiteSur icons and Bibata pointer, mounted at startup
+mkdir -p /root/usr/share/mountos/icons
+cp /mountos/icons.squashfs /root/usr/share/mountos/
+echo "/usr/share/mountos/icons.squashfs /usr/share/mountos/icons squashfs loop,ro,nofail 0 0" >> /root/etc/fstab
+for theme in WhiteSur WhiteSur-dark Bibata-Modern-Ice; do
+  ln -s "/usr/share/mountos/icons/$theme" "/root/usr/share/icons/$theme"
+done
+# terminal colours, icon theme and the apps in the dock
 mkdir -p /root/etc/dconf/profile /root/etc/dconf/db/local.d
 cp /mountos/dconf/00-mountos /root/etc/dconf/db/local.d/
 printf 'user-db:user\nsystem-db:local\n' > /root/etc/dconf/profile/user
@@ -67,7 +74,7 @@ for f in spinner/watermark.png bgrt/bgrt.plymouth ubuntu-text/ubuntu-text.plymou
   rm -f "/root/$themes/$f"
   cp "/$themes/$f" "/root/$themes/$f"
 done
-sed -i "s/^PRETTY_NAME=.*/PRETTY_NAME=\"$(cat /mountos/name)\"/" /root/usr/lib/os-release
+sed -i -e "s/^PRETTY_NAME=.*/PRETTY_NAME=\"$(cat /mountos/name)\"/" -e 's/^NAME=.*/NAME="MountOS"/' /root/usr/lib/os-release
 
 log_end_msg
 exit 0
