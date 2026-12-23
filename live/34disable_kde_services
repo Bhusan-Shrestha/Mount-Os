@@ -29,6 +29,11 @@ printf "\n[org/gnome/desktop/interface]\naccent-color='blue'\n" >> /root/etc/gdm
 # logo, colours and slide of the installer
 mkdir -p /root/usr/share/desktop-provision
 cp -r /mountos/installer/. /root/usr/share/desktop-provision/
+# its name
+cp /mountos/name /root/etc/mountos-live-name
+cp /mountos/installer-name /root/usr/local/sbin/mountos-installer-name
+cp /mountos/mountos-installer-name.service /root/etc/systemd/system/
+ln -s ../mountos-installer-name.service /root/etc/systemd/system/multi-user.target.wants/
 # the installer's icon. snapd rewrites its launcher at startup, so change the
 # picture that the launcher names.
 for f in /root/usr/share/icons/Yaru/*/apps/ubiquity.png; do

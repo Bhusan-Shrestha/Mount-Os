@@ -1,0 +1,41 @@
+#!/usr/bin/python3
+"""Live session only: make the installer say MountOS instead of Ubuntu.
+
+The installer can only call itself by the name of an official Ubuntu flavour.
+"Kubuntu" is as long as "MountOS", so put our name in its place in a copy of the
+app's code, lay that copy over the original, and choose that flavour. If the app
+does not look as expected, nothing changes and it says Ubuntu.
+"""
+import pathlib
+import subprocess
+import sys
+
+
+def dart_string(text):
+    """A string as stored in the app: its hash, twice its length, its bytes."""
+    h = 0
+    for byte in text:
+        h = (h + byte) & 0xFFFFFFFF
+        h = (h + (h << 10)) & 0xFFFFFFFF
+        h ^= h >> 6
+    h = (h + (h << 3)) & 0xFFFFFFFF
+    h ^= h >> 11
+    h = (h + (h << 15)) & 0x3FFFFFFF
+    return (h or 1).to_bytes(4, "little") + (2 * len(text)).to_bytes(8, "little") + text
+
+
+def rename(code):
+    old, new = dart_string(b"Kubuntu"), dart_string(b"MountOS")
+    return code.replace(old, new) if code.count(old) == 1 else None
+
+
+if __name__ == "__main__":
+    app = pathlib.Path("/snap/ubuntu-desktop-bootstrap/current/bin/lib/libapp.so")
+    code = rename(app.read_bytes())
+    if code is None:
+        sys.exit("the installer app has changed; leaving its name alone")
+    copy = pathlib.Path("/var/lib/mountos-installer.so")
+    copy.write_bytes(code)
+    subprocess.run(["mount", "--bind", copy, app], check=True)
+    with open("/usr/share/desktop-provision/whitelabel.yaml", "a") as config:
+        config.write("flavor: kubuntu\n")

@@ -89,6 +89,10 @@ version: 1
 # '*' keeps every installer screen interactive. 'source' only preselects the
 # smaller "minimized" install.
 interactive-sections: ['*']
+# An updated installer would not have our name in it (live/installer-name) and
+# would call itself Kubuntu.
+refresh-installer:
+  update: false
 source:
   id: ubuntu-desktop-minimal
 late-commands:
@@ -163,7 +167,7 @@ cp "$HERE/rootfs/usr/share/mountos/wallpaper.png" "$work/splash/mountos/"
 printf '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="240" height="128"><image width="240" height="128" xlink:href="data:image/png;base64,%s"/></svg>\n' \
   "$(base64 -w0 "$HERE/rootfs/usr/share/mountos/boot-logo.png")" > "$work/splash/mountos/logo.svg"
 echo "$NAME $VERSION" > "$work/splash/mountos/name"
-cp -r "$HERE/live/installer" "$work/splash/mountos/installer"
+cp -r "$HERE/live/installer" "$HERE/live/installer-name" "$HERE/live/mountos-installer-name.service" "$work/splash/mountos/"
 cp "$HERE/rootfs/usr/share/icons/hicolor/256x256/apps/mountos-logo.png" "$work/splash/mountos/icon.png"
 size=$(stat -c %s "$work/initrd")
 truncate -s $(((size + 3) / 4 * 4)) "$work/initrd"

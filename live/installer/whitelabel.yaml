@@ -1,5 +1,5 @@
 # Settings of Ubuntu's installer app, copied to /usr/share/desktop-provision in
-# the live session. Its sentences ("Install Ubuntu") are fixed inside the app.
+# the live session. The name in its sentences is set by ../installer-name.
 app-name: "MountOS Installer"
 theme:
   light:
@@ -15,9 +15,6 @@ pages:
     image: "logo.png"
     image-dark: "logo-dark.png"
   try-or-install:
-    image: "logo.png"
-    image-dark: "logo-dark.png"
-  refresh:
     image: "logo.png"
     image-dark: "logo-dark.png"
   done:
