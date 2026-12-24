@@ -1,7 +1,34 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="branding/logo-white.png">
+    <img src="branding/logo-black.png" alt="MountOS" width="380">
+  </picture>
+</p>
+
 # MountOS 26
 
-A small remix of Ubuntu 26.04 LTS Desktop: GNOME with a dark, mac-like layout,
-Brave as the browser, GNOME Software with Flathub, no snap, and fewer background services.
+A small, fast Linux desktop based on Ubuntu 26.04 LTS: GNOME with a dark, mac-like
+layout, Brave as the browser, GNOME Software with Flathub, no snap, and fewer
+background services.
+
+This is an unofficial remix. It is not made or supported by Canonical or Ubuntu.
+
+In a VirtualBox test it started in about 9 seconds and used about 600 MB of
+memory after start. The ISO is about 1.9 GB.
+
+## Install
+
+This repository holds the source, not an ISO. Build one first (next section).
+
+1. Write the ISO to a USB stick with a tool such as balenaEtcher, or use it in a
+   virtual machine with UEFI, 4 GB of memory and a 25 GB disk.
+2. Start the PC from the USB stick. The live session opens with the installer.
+   Close the installer to try the system and check Wi-Fi, sound and Bluetooth.
+3. Follow the installer. **"Erase disk" deletes everything on that disk**, so back
+   up first.
+
+Tested in VirtualBox only: install with UEFI and Secure Boot, updates and restart.
+Not tested yet: real PCs, disk encryption and manual partitioning.
 
 ## Build
 
