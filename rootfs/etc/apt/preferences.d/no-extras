@@ -1,0 +1,19 @@
+# Updates must not bring back what MountOS leaves out. Ubuntu's packages suggest
+# these, and apt installs new suggestions on every kernel or desktop update.
+# Only Ubuntu's own copies are blocked. To get one back, delete its name here.
+
+# Developer tools that come with each new kernel
+Package: linux-tools-* linux-perf bpftool bpftrace bpfcc-tools
+Pin: release o=Ubuntu
+Pin-Priority: -10
+
+# Ubuntu's own apps: updaters, crash reports, welcome screens, help, adverts
+Package: ubuntu-desktop ubuntu-desktop-minimal update-manager update-notifier software-properties-gtk apport apport-gtk whoopsie ubuntu-report ubuntu-insights gnome-initial-setup yelp ubuntu-docs gnome-user-docs gnome-user-docs-* ubuntu-advantage-desktop-daemon ubuntu-pro-client-l10n network-manager-config-connectivity-ubuntu
+Pin: release o=Ubuntu
+Pin-Priority: -10
+
+# Media server, remote desktop, company logins, Braille printing, and Ubuntu's own
+# packages in Software, where apps come from Flathub
+Package: rygel gnome-remote-desktop sssd sssd-* liblouisutdml-bin liblouis-bin gnome-software-plugin-deb gnome-software-plugin-snap
+Pin: release o=Ubuntu
+Pin-Priority: -10

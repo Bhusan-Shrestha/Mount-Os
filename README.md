@@ -49,7 +49,7 @@ delete `/etc/dconf/db/local.d/10-lite` and run `sudo dconf update`.
 
 ## More apps and drivers
 
-Use GNOME Software (Flathub and Ubuntu's packages), or `apt` and `flatpak` in the
+Use GNOME Software (Flathub), or `apt` and `flatpak` in the
 terminal. `rootfs/etc/apt/preferences.d/no-snap` keeps snap from coming back. For an NVIDIA card run
 `sudo ubuntu-drivers install`; for an HP printer, `sudo apt install hplip`.
 
@@ -64,6 +64,9 @@ extensions are removed (`rootfs/etc/dpkg/dpkg.cfg.d/99-mountos-extensions`).
 All apt sources, Brave included, update automatically in the background
 (`rootfs/etc/apt/apt.conf.d/52mountos-upgrades`). Flatpak apps
 update from GNOME Software.
+Updates do not bring back what was removed: `rootfs/etc/apt/preferences.d/no-extras`
+blocks it, and the build fails if a simulated update of everything would. To install
+one of those packages anyway, delete its name from that file in `/etc/apt/preferences.d/`.
 Reboot now and then so kernel updates take effect.
 
 ## Before sharing the ISO

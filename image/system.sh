@@ -88,6 +88,25 @@ apt-get install -y --no-install-recommends "${add[@]}"
 apt-mark unhold "${kernel[@]}" >/dev/null
 apt-get autoremove -y --purge   # what the updates replaced
 
+# Would updates bring back what was removed, or get stuck? Ask apt, pretending
+# every package is outdated. /etc/apt/preferences.d/no-extras does the blocking.
+pretend() {   # usage: pretend FIELDS-TO-FORGET APT-COMMAND...
+  sed -E "/^($1):/d; s/^Version: .*/&~0/" /var/lib/dpkg/status > /tmp/outdated
+  apt-get -s -o Dir::State::status=/tmp/outdated -o APT::Get::Always-Include-Phased-Updates=true "${@:2}" > /tmp/plan
+  (($(grep -c '^Inst' /tmp/plan) > 1000))   # the pretending worked
+}
+forget='Depends|Pre-Depends|Suggests|Breaks|Conflicts|Replaces|Enhances'
+pretend "$forget" upgrade --with-new-pkgs   # what "apt upgrade" does
+grep -q ' and 0 not upgraded' /tmp/plan || { grep -A9 'kept back' /tmp/plan; echo "refusing: updates would be held back" >&2; exit 1; }
+# The worst case: everything the packages recommend is new too.
+pretend "$forget|Recommends" dist-upgrade
+# python3-babel is allowed: too many programs need it to block it.
+if awk '/^Inst/ && $3 !~ /^\[/ {print $2}' /tmp/plan | grep -v '^python3-babel$' |
+    grep -xF "$(printf '%s\n' "${remove[@]}")"; then
+  echo "refusing: an update would bring back the packages above" >&2
+  exit 1
+fi
+
 # The app store: Flathub, where the makers of most Linux apps publish.
 flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
