@@ -7,6 +7,9 @@
 
 # MountOS 26
 
+**[Download MountOS 26 (ISO, 1.9 GB)](https://github.com/Bhusan-Shrestha/Mount-Os/releases/download/v26/mountos-26.iso)** or see the
+[website](https://bhusan-shrestha.github.io/Mount-Os/) for pictures and step-by-step help.
+
 A small, fast Linux desktop based on Ubuntu 26.04 LTS: GNOME with a dark, mac-like
 layout, Brave as the browser, GNOME Software with Flathub, no snap, and fewer
 background services.
@@ -18,19 +21,22 @@ memory after start. The ISO is about 1.9 GB.
 
 ## Install
 
-This repository holds the source, not an ISO. Build one first (next section).
+No build needed. This is a test version for 64-bit Intel and AMD PCs.
 
-1. Write the ISO to a USB stick with a tool such as balenaEtcher, or use it in a
+1. [Download the ISO](https://github.com/Bhusan-Shrestha/Mount-Os/releases/download/v26/mountos-26.iso). To check it, run
+   `sha256sum mountos-26.iso` and compare with the code on the
+   [release page](https://github.com/Bhusan-Shrestha/Mount-Os/releases/tag/v26).
+2. Write the ISO to a USB stick with a tool such as balenaEtcher, or use it in a
    virtual machine with UEFI, 4 GB of memory and a 25 GB disk.
-2. Start the PC from the USB stick. The live session opens with the installer.
+3. Start the PC from the USB stick. The live session opens with the installer.
    Close the installer to try the system and check Wi-Fi, sound and Bluetooth.
-3. Follow the installer. **"Erase disk" deletes everything on that disk**, so back
+4. Follow the installer. **"Erase disk" deletes everything on that disk**, so back
    up first.
 
 Tested in VirtualBox only: install with UEFI and Secure Boot, updates and restart.
 Not tested yet: real PCs, disk encryption and manual partitioning.
 
-## Build
+## Build it yourself
 
     sudo apt install xorriso curl gpgv ubuntu-keyring git cpio unzip docker.io
     ./build.sh
@@ -67,6 +73,7 @@ is offline, and run `sudo ubuntu-drivers install` later.
 - Terminal: the `Ptyxis` sections in `rootfs/etc/dconf/db/local.d/00-mountos` (XTerm palette)
 - Files left out to save space: `rootfs/etc/dpkg/dpkg.cfg.d/99-mountos-small`
 - Installer pictures, colours and languages: `live/`
+- Website: `docs/index.html` (new ISO: change the link, size and sha256 there and above)
 
 ## Low memory
 

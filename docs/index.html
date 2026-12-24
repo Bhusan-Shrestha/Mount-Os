@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download MountOS 26</title>
+<meta name="description" content="A small, fast Linux desktop based on Ubuntu 26.04 LTS. Download the ISO, write it to a USB stick and start your PC from it.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="MountOS 26">
+<meta property="og:description" content="A small, fast Linux desktop. Download the ISO and try it from a USB stick.">
+<meta property="og:image" content="https://bhusan-shrestha.github.io/Mount-Os/mountain.jpg">
+<link rel="icon" href="logo-white.png">
+<style>
+@font-face { font-family: Archivo; src: url(archivo.woff2) format("woff2"); font-weight: 400 700; font-stretch: 62% 125%; font-display: swap; }
+:root { --page: #fff; --text: #1c2126; --soft: #555e66; --line: #d5dade; --link: #0a5bb5; --larch: #f0b43c; }
+@media (prefers-color-scheme: dark) { :root { --page: #000; --text: #eef0f2; --soft: #a9b1b8; --line: #30363b; --link: #7db8ff; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 400 1.0625rem/1.6 Archivo, system-ui, sans-serif; }
+a { color: var(--link); }
+:focus-visible { outline: 3px solid var(--larch); outline-offset: 3px; }
+img { display: block; max-width: 100%; height: auto; }
+h1, h2 { font-stretch: 125%; font-weight: 700; line-height: 1.15; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(1.5rem, 3.2vw, 2.1rem); }
+.wrap { width: min(68rem, 100% - 2.5rem); margin-inline: auto; }
+
+.hero { color: #fff; background: #14202c url(mountain.jpg) 50% 30% / cover; }
+.hero .shade { background: linear-gradient(rgb(6 14 22 / .62), rgb(6 14 22 / .42) 45%, rgb(6 14 22 / .82)); }
+.hero .wrap { min-height: min(46rem, 92svh); display: flex; flex-direction: column; justify-content: space-between; gap: 3rem; padding-block: 2rem 3.5rem; }
+.hero .logo { width: 9.5rem; }
+.hero h1 { font-size: clamp(2.1rem, 5.6vw, 4rem); max-width: 17ch; }
+.hero p { max-width: 54ch; margin: 1.1rem 0 0; }
+.hero a { color: #fff; }
+.hero .get { display: inline-block; margin-top: 1.75rem; padding: .95rem 1.6rem; border-radius: .6rem; background: var(--larch); color: #1a1204; font-weight: 700; text-decoration: none; }
+.hero .get:hover { background: #ffc859; }
+
+section { padding-block: 4.5rem 0; }
+.split { display: grid; gap: 2rem 4rem; }
+@media (min-width: 52rem) { .split { grid-template-columns: 17rem 1fr; } }
+ol, .facts { margin: 0; max-width: 62ch; }
+ol { padding-left: 1.4rem; }
+li + li { margin-top: 1.1rem; }
+li::marker { font-weight: 700; }
+.warn { margin: 1.75rem 0 0; padding-left: 1rem; border-left: 4px solid var(--larch); max-width: 60ch; }
+.shots { display: grid; gap: 1.5rem; margin-top: 2rem; }
+@media (min-width: 52rem) { .shots { grid-template-columns: 1fr 1fr; } }
+figure { margin: 0; }
+figure img { width: 100%; border: 1px solid var(--line); border-radius: .6rem; }
+figcaption { margin-top: .6rem; color: var(--soft); font-size: .95rem; }
+.facts p { margin: 0 0 1rem; }
+code { font-size: .92em; overflow-wrap: anywhere; }
+pre { margin: .5rem 0 1rem; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: .4rem; white-space: pre-wrap; }
+footer { margin-top: 5rem; padding-block: 2rem 3rem; border-top: 1px solid var(--line); color: var(--soft); font-size: .95rem; }
+footer p { max-width: 75ch; margin: 0 0 .6rem; }
+</style>
+</head>
+<body>
+<header class="hero"><div class="shade"><div class="wrap">
+  <img class="logo" src="logo-white.png" alt="MountOS" width="640" height="256">
+  <div>
+    <h1>A small, fast Linux desktop</h1>
+    <p>MountOS 26 is a clean desktop with a dock, the Brave browser and an app store. Start it from a USB stick and try it before you install anything.</p>
+    <a class="get" href="https://github.com/Bhusan-Shrestha/Mount-Os/releases/download/v26/mountos-26.iso">Download MountOS 26 (1.9 GB)</a>
+    <p>Test version, for 64-bit Intel and AMD PCs. Free.</p>
+  </div>
+</div></div></header>
+
+<main class="wrap">
+  <section class="split">
+    <h2>Run it on a PC</h2>
+    <div>
+      <ol>
+        <li>Download the ISO file with the button above.</li>
+        <li>Write it to a USB stick (4 GB or larger) with <a href="https://etcher.balena.io/">balenaEtcher</a>. This erases the stick.</li>
+        <li>Restart the PC and open its boot menu, often F12, F10 or Esc. Choose the USB stick.</li>
+        <li>MountOS starts and the installer opens. Close the installer to look around first, and check Wi-Fi, sound and Bluetooth.</li>
+        <li>To install, open MountOS Installer from the dock and follow the steps.</li>
+      </ol>
+      <p class="warn"><strong>“Erase disk” deletes everything on that disk</strong>, including Windows and your files. Back up first.</p>
+    </div>
+  </section>
+
+  <section class="split">
+    <h2>Run it in VirtualBox</h2>
+    <ol>
+      <li>Create a new virtual machine and choose the ISO file. Tick “Skip unattended installation” if you see it.</li>
+      <li>Give it 4 GB of memory, 2 processors and a 25 GB disk, and turn on EFI.</li>
+      <li>Start it. Nothing you do inside changes your own computer’s disk.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>What it looks like</h2>
+    <div class="shots">
+      <figure><img src="dock.png" alt="The MountOS overview with a small dock at the bottom of the screen" width="1280" height="800" loading="lazy"><figcaption>Press the Super (Windows) key to see your windows and the dock.</figcaption></figure>
+      <figure><picture><source media="(prefers-color-scheme: dark)" srcset="installer-dark.png"><img src="installer-light.png" alt="The MountOS installer asking for a language" width="1280" height="800" loading="lazy"></picture><figcaption>The installer. It follows the light or dark style you choose.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="split">
+    <h2>Before you rely on it</h2>
+    <div class="facts">
+      <p>So far MountOS has been tested in VirtualBox only: installing with Secure Boot on, updating and restarting. Real PCs, disk encryption and manual partitioning have not been tested yet.</p>
+      <p>There is no office app or video player included. Get them from Software.</p>
+      <p>Found a problem? <a href="https://github.com/Bhusan-Shrestha/Mount-Os/issues">Report it on GitHub</a> and include your PC’s model.</p>
+    </div>
+  </section>
+
+  <section class="split">
+    <h2>Check your download</h2>
+    <div class="facts">
+      <p>Run the command for your system in the folder with the file. The code it prints should match this one. If it doesn’t, download the file again.</p>
+      <pre><code>b95ce2f4ff225a7cb38c30a98db19f5a098773cebb274b8abebf05c06d6cefb3</code></pre>
+      <p>Linux: <code>sha256sum mountos-26.iso</code><br>Windows: <code>certutil -hashfile mountos-26.iso SHA256</code><br>Mac: <code>shasum -a 256 mountos-26.iso</code></p>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p>MountOS is an unofficial remix based on Ubuntu 26.04 LTS. It is not made or supported by Canonical or Ubuntu. Ubuntu is a trademark of Canonical.</p>
+  <p><a href="https://github.com/Bhusan-Shrestha/Mount-Os">Source code</a> and <a href="https://github.com/Bhusan-Shrestha/Mount-Os/releases">all releases</a> are on GitHub. Mountain photo by Geza Radics (CC0).</p>
+</div></footer>
+</body>
+</html>
