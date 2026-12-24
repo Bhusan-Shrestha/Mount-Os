@@ -106,7 +106,7 @@ svg() {
 svg logo-white.png > "$work/rootfs/usr/share/mountos/ubuntu-logo-text-dark.svg"
 svg logo-black.png > "$work/rootfs/usr/share/mountos/ubuntu-logo-text.svg"
 
-cp -r "$HERE/image" "$HERE/live" "$work/"
+cp -rL "$HERE/image" "$HERE/live" "$work/"   # -L: the installer's logos are links to branding/
 
 echo "==> unpack Ubuntu's system image"
 # --log-driver none: Docker would write all the data passing through to a log

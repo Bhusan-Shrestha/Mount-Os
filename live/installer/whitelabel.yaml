@@ -10,18 +10,18 @@ theme:
     accent-color: "#3584e4"
     elevated-button-color: "#3584e4"
     elevated-button-text-color: "#ffffff"
-# The installer does not swap pictures when the theme changes, so one picture
-# has to suit both: the white logo on black.
+# The black logo on the light theme, the white one on the dark theme;
+# ../installer-name makes an open page swap them when the theme changes.
 pages:
   locale:
     image: "logo.png"
-    image-dark: "logo.png"
+    image-dark: "logo-dark.png"
   try-or-install:
     image: "logo.png"
-    image-dark: "logo.png"
+    image-dark: "logo-dark.png"
   done:
     image: "logo.png"
-    image-dark: "logo.png"
+    image-dark: "logo-dark.png"
   storage-icon:
     image: "logo.png"
-    image-dark: "logo.png"
+    image-dark: "logo-dark.png"

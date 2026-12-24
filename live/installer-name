@@ -7,6 +7,10 @@ app's code, lay that copy over the original, and choose that flavour. If the app
 does not look as expected, nothing changes and it says Ubuntu.
 
 The app leaves out languages that have no name, so Japanese gets an empty one.
+
+It picks a page's picture, light or dark, by a note of the theme that it updates
+only after drawing, so the logo was always one theme change behind. Make it look
+at the theme itself.
 """
 import pathlib
 import subprocess
@@ -37,13 +41,37 @@ def without_language(code, name):
     return code.replace(old, bytes(8) + text) if code.count(old) == 1 else code
 
 
+def follow_theme(code):
+    """Patch PageImages.get(), compiled for x86-64, in place."""
+    old_check = bytes.fromhex("488b471f 493b87f70a0000")  # rax = saved theme; compare with dark
+    start = code.find(old_check + bytes.fromhex("0f85a7000000 488b4737"))
+    # the end of the dark half: the same steps as the end of the light half, 71 bytes on
+    old_end = bytes.fromhex("4889c1 488b45f8 488b5017 483bd1 0f850c000000 498b8680000000 e94a000000 4889c8 e942000000")
+    end = start + 0x88
+    if start < 0 or code.count(old_check + code[start + 11:start + 21]) != 1 or code[end:end + 40] != old_end:
+        return code
+    new_end = bytes.fromhex(
+        "eb45"            # go to the end of the light half, which leaves room for:
+        "498b4670"        # rax = the app's static values
+        "488b80b80a0000"  # rax = PlatformDispatcher.instance
+        "488b4007"        # rax = its settings
+        "488b401f"        # rax = the theme now
+        "493b87f70a0000"  # compare with dark
+    )
+    new_end += b"\xe9" + (start + 11 - (end + len(new_end) + 5)).to_bytes(4, "little", signed=True)
+    code = bytearray(code)
+    code[start:start + 11] = b"\xe9" + (end + 2 - (start + 5)).to_bytes(4, "little") + b"\x90" * 6
+    code[end:end + len(new_end)] = new_end
+    return bytes(code)
+
+
 if __name__ == "__main__":
     app = pathlib.Path("/snap/ubuntu-desktop-bootstrap/current/bin/lib/libapp.so")
     code = rename(app.read_bytes())
     if code is None:
         sys.exit("the installer app has changed; leaving its name alone")
     copy = pathlib.Path("/var/lib/mountos-installer.so")
-    copy.write_bytes(without_language(code, "日本語"))
+    copy.write_bytes(follow_theme(without_language(code, "日本語")))
     subprocess.run(["mount", "--bind", copy, app], check=True)
     with open("/usr/share/desktop-provision/whitelabel.yaml", "a") as config:
         config.write("flavor: kubuntu\n")

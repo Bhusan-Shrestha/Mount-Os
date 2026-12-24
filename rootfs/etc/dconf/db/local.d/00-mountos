@@ -2,7 +2,9 @@
 [org/gnome/desktop/interface]
 color-scheme='prefer-dark'
 accent-color='blue'
-gtk-theme='Yaru-blue-dark'
+# Ubuntu's Yaru under our own name (a link in /usr/share/themes): with a theme
+# called Yaru, the Dark Style button also brings back Ubuntu's icons.
+gtk-theme='MountOS-dark'
 icon-theme='WhiteSur-dark'
 cursor-theme='Bibata-Modern-Ice'
 font-name='Adwaita Sans 11'
